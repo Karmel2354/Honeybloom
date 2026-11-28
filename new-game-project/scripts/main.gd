@@ -85,11 +85,14 @@ var deck = [
 	{"name": "byw3", "value": 4, "sheet": 5, "col": 0, "row": 2},
 ]
 
+var disc = []
+
+const MAX_PLAYED_CARDS: int = 3
+
 const CARD_WIDTH = 696
 const CARD_HEIGHT = 822
 const COLS = 5
 
-# Margins
 const SPACING_X = 6.7
 const SPACING_Y = 5.6
 
@@ -101,7 +104,6 @@ func setup_card_textures() -> void:
 			print("Error: Sheet index ", sheet_index, " is missing or not assigned!")
 			continue
 		
-		# Atlas - podzial obrazu na karty
 		var atlas_tex = AtlasTexture.new()
 		atlas_tex.atlas = master_sheets[sheet_index]
 		
@@ -113,32 +115,20 @@ func setup_card_textures() -> void:
 		
 		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
 		card_data["texture"] = atlas_tex
-		
-		print("Loaded card: ", card_data["name"], " at pixel position X: ", x_pos, ", Y: ", y_pos)
-
 
 func _ready():
 	setup_card_textures()
 	deck.shuffle()
 
-	$DrawPile.text = "DRAW"
-	$DrawPile.disabled = false
-
 	$DrawPile.pressed.connect(draw)
-	
-	$DiscardPile.text = "DISCARD"
-	$DiscardPile.disabled = false
-
 	$DiscardPile.pressed.connect(discard)
 
-	print("Game ready!")
-
+	$DrawPile/CardAmount.text = str(deck.size())
 
 func draw():
 	if $Hand.get_child_count() >= 5:
 		$Info.text = "Your hand is full!"
 		return
-
 
 	for i in range(5):
 		if deck.is_empty():
@@ -155,20 +145,79 @@ func draw():
 		card.set_card(card_data["name"], card_data["value"], card_data.get("texture", null))
 		card.card_selected.connect(select_card)
 
-	$Info.text = "Drew cards. Cards left in deck: " + str(deck.size())
+	$DrawPile/CardAmount.text = str(deck.size())
+
+
+
+func select_card(card):
+	if card.get_parent() == $Hand:
+		if $PlayedCards.get_child_count() >= MAX_PLAYED_CARDS:
+			$Info.text = "PlayedCards is full! (Max 3)"
+			return
+		
+		$Info.text = "Played: " + card.card_name
+		card.set_highlighted(true)
+		card.reparent($PlayedCards)
+		
+	elif card.get_parent() == $PlayedCards:
+		$Info.text = "Returned to hand: " + card.card_name
+		card.set_highlighted(false)
+		card.reparent($Hand)
+	
+	update_score()
+
+
+func update_score() -> void:
+	var color_sums: Dictionary = {
+		"r": 0,
+		"b": 0,
+		"y": 0,
+		"w": 0
+	}
+	
+	var color_counts: Dictionary = {
+		"r": 0,
+		"b": 0,
+		"y": 0,
+		"w": 0
+	}
+	
+	for card in $PlayedCards.get_children():
+		var c_name = card.card_name.to_lower()
+		var c_value = card.card_value
+		
+		for color_key in color_sums.keys():
+			if color_key in c_name:
+				color_sums[color_key] += c_value
+				color_counts[color_key] += c_name.count(color_key)
+
+	var total_score: int = 0
+	
+	for color_key in color_sums.keys():
+		var sum_val = color_sums[color_key]
+		var count_val = color_counts[color_key]
+		
+		if count_val > 0:
+			var subtotal = sum_val * count_val
+			total_score += subtotal
+
+	$ScoreLabel.text = "Score: " + str(total_score)
 
 
 func discard():
 	for child in $Hand.get_children():
+		disc.append(child)
 		child.queue_free()
 	
-	$Info.text = "Discarded hand!"
+	for child in $PlayedCards.get_children():
+		child.set_highlighted(false)
+		disc.append(child)
+		child.queue_free()
+	
+	# Aktualizujemy wynik po wyczyszczeniu stołu
+	update_score()
+	$Info.text = "Discarded all cards to discard pile! Total in disc: " + str(disc.size())
 
-
-func select_card(card):
-	$Info.text = "Selected: " + card.card_name
-
-
-func _input(event):
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().quit()

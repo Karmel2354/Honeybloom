@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" uid="uid://bicawnb55t6qq" path="res://scripts/card.gd" id="1_yiag5"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sn0t7"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.92156863, 0.76862746, 0.1764706, 1)
+
 [node name="Card" type="Button" unique_id=1058770777]
 custom_minimum_size = Vector2(200, 234)
 script = ExtResource("1_yiag5")
@@ -29,3 +37,14 @@ layout_mode = 2
 [node name="CardName" type="Label" parent="VBoxContainer" unique_id=1651420285]
 visible = false
 layout_mode = 2
+
+[node name="HighlightBorder" type="Panel" parent="." unique_id=1643718114]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sn0t7")
