@@ -90,8 +90,6 @@ const MAX_HAND_CARDS: int = 5
 
 const CARD_WIDTH = 696
 const CARD_HEIGHT = 822
-const COLS = 5
-
 const SPACING_X = 6.7
 const SPACING_Y = 5.6
 
@@ -103,18 +101,14 @@ var current_score: int = 0
 func setup_card_textures() -> void:
 	for card_data in deck:
 		var sheet_index = card_data.get("sheet", 0)
-		
 		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
 			continue
 		
 		var atlas_tex = AtlasTexture.new()
 		atlas_tex.atlas = master_sheets[sheet_index]
 		
-		var col = card_data["col"]
-		var row = card_data["row"]
-		
-		var x_pos = col * (CARD_WIDTH + SPACING_X)
-		var y_pos = row * (CARD_HEIGHT + SPACING_Y)
+		var x_pos = card_data["col"] * (CARD_WIDTH + SPACING_X)
+		var y_pos = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
 		
 		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
 		card_data["texture"] = atlas_tex
@@ -123,27 +117,19 @@ func _ready():
 	setup_card_textures()
 	deck.shuffle()
 
-	if has_node("DrawButton"):
-		$DrawButton.pressed.connect(toggle_draw_view)
-	if has_node("DiscardButton"):
-		$DiscardButton.pressed.connect(toggle_discard_view)
-	if has_node("NextTurnButton"):
-		$NextTurnButton.pressed.connect(next_turn)
+	$DrawButton.pressed.connect(toggle_draw_view)
+	$DiscardButton.pressed.connect(toggle_discard_view)
+	$NextTurnButton.pressed.connect(next_turn)
 
 	update_draw_pile_count()
-	
-	if has_node("DrawPile"):
-		$DrawPile.visible = false
-	if has_node("DiscardPile"):
-		$DiscardPile.visible = false
-		
+	$DrawPile.visible = false
+	$DiscardPile.visible = false
 	update_ui()
-	
 	draw()
 
 func draw():
 	if deck.is_empty():
-		if has_node("Info"): $Info.text = "Deck is empty!"
+		$Info.text = "Deck is empty!"
 		return
 
 	var cards_to_draw = MAX_HAND_CARDS - hand_count
@@ -163,31 +149,23 @@ func draw():
 		hand_count += 1
 
 	update_draw_pile_count()
-	
 	refresh_draw_pile_display()
 
 func update_draw_pile_count():
-	if has_node("DrawButton/CardAmount"):
-		$DrawButton/CardAmount.text = str(deck.size())
-	elif has_node("DrawPile/CardAmount"):
-		$DrawPile/CardAmount.text = str(deck.size())
+	$DrawButton/CardAmount.text = str(deck.size())
 
 func toggle_draw_view():
-	if not has_node("DrawPile"):
-		return
 	$DrawPile.visible = not $DrawPile.visible
 	if $DrawPile.visible:
 		refresh_draw_pile_display()
 
 func toggle_discard_view():
-	if not has_node("DiscardPile"):
-		return
 	$DiscardPile.visible = not $DiscardPile.visible
 	if $DiscardPile.visible:
 		refresh_discard_pile_display()
 
 func refresh_draw_pile_display():
-	var container = $DrawPile if not has_node("DrawPile/DrawPile2") else $DrawPile/DrawPile2
+	var container = $DrawPile/ScrollContainer/DrawPile2 if has_node("DrawPile/ScrollContainer/DrawPile2") else $DrawPile
 	
 	for child in container.get_children():
 		if child.has_meta("card_data") or child.has_method("set_card"):
@@ -200,7 +178,7 @@ func refresh_draw_pile_display():
 		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func refresh_discard_pile_display():
-	var container = $DiscardPile if not has_node("DiscardPile/DiscardPile2") else $DiscardPile/DiscardPile2
+	var container = $DiscardPile/ScrollContainer/DiscardPile2 if has_node("DiscardPile/ScrollContainer/DiscardPile2") else $DiscardPile
 	
 	for child in container.get_children():
 		if child.has_meta("card_data") or child.has_method("set_card"):
@@ -227,30 +205,29 @@ func next_turn():
 		
 	hand_count = 0
 	current_score = 0
-	if has_node("Info"): $Info.text = "Next turn started! Cards drawn."
+	$Info.text = "Next turn started! Cards drawn."
 	
 	draw()
-	
 	update_ui()
 	
-	if has_node("DiscardPile") and $DiscardPile.visible:
+	if $DiscardPile.visible:
 		refresh_discard_pile_display()
-	if has_node("DrawPile") and $DrawPile.visible:
+	if $DrawPile.visible:
 		refresh_draw_pile_display()
 
 func select_card(card):
 	if card.get_parent() == $Hand:
 		if $PlayedCards.get_child_count() >= MAX_PLAYED_CARDS:
-			if has_node("Info"): $Info.text = "PlayedCards is full! (Max 3)"
+			$Info.text = "PlayedCards is full! (Max 3)"
 			return
 		
-		if has_node("Info"): $Info.text = "Played: " + card.card_name
+		$Info.text = "Played: " + card.card_name
 		card.set_highlighted(true)
 		card.reparent($PlayedCards)
 		hand_count -= 1
 		
 	elif card.get_parent() == $PlayedCards:
-		if has_node("Info"): $Info.text = "Returned to hand: " + card.card_name
+		$Info.text = "Returned to hand: " + card.card_name
 		card.set_highlighted(false)
 		card.reparent($Hand)
 		hand_count += 1
@@ -280,11 +257,16 @@ func update_score() -> void:
 	update_ui()
 
 func update_ui() -> void:
-	if has_node("ScoreLabel"):
-		$ScoreLabel.text = "Score: " + str(current_score)
-	if has_node("BalanceLabel"):
-		$BalanceLabel.text = "Balance: " + str(balance)
+	$ScoreLabel.text = "Score: " + str(current_score)
+	$BalanceLabel.text = "Balance: " + str(balance)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		get_tree().quit()
+		if $DrawPile.visible:
+			$DrawPile.visible = false
+			get_viewport().set_input_as_handled()
+		elif $DiscardPile.visible:
+			$DiscardPile.visible = false
+			get_viewport().set_input_as_handled()
+		else:
+			get_tree().quit()
