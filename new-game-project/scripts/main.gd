@@ -85,9 +85,8 @@ var deck = [
 	{"name": "byw3", "value": 4, "sheet": 5, "col": 0, "row": 2},
 ]
 
-var disc = []
-
 const MAX_PLAYED_CARDS: int = 3
+const MAX_HAND_CARDS: int = 5
 
 const CARD_WIDTH = 696
 const CARD_HEIGHT = 822
@@ -96,12 +95,16 @@ const COLS = 5
 const SPACING_X = 6.7
 const SPACING_Y = 5.6
 
+var hand_count: int = 0
+var disc: Array = []
+var balance: int = 0
+var current_score: int = 0
+
 func setup_card_textures() -> void:
 	for card_data in deck:
 		var sheet_index = card_data.get("sheet", 0)
 		
 		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
-			print("Error: Sheet index ", sheet_index, " is missing or not assigned!")
 			continue
 		
 		var atlas_tex = AtlasTexture.new()
@@ -120,22 +123,33 @@ func _ready():
 	setup_card_textures()
 	deck.shuffle()
 
-	$DrawPile.pressed.connect(draw)
-	$DiscardPile.pressed.connect(discard)
+	if has_node("DrawButton"):
+		$DrawButton.pressed.connect(toggle_draw_view)
+	if has_node("DiscardButton"):
+		$DiscardButton.pressed.connect(toggle_discard_view)
+	if has_node("NextTurnButton"):
+		$NextTurnButton.pressed.connect(next_turn)
 
-	$DrawPile/CardAmount.text = str(deck.size())
+	update_draw_pile_count()
+	
+	if has_node("DrawPile"):
+		$DrawPile.visible = false
+	if has_node("DiscardPile"):
+		$DiscardPile.visible = false
+		
+	update_ui()
+	
+	draw()
 
 func draw():
-	if $Hand.get_child_count() >= 5:
-		$Info.text = "Your hand is full!"
+	if deck.is_empty():
+		if has_node("Info"): $Info.text = "Deck is empty!"
 		return
 
-	for i in range(5):
+	var cards_to_draw = MAX_HAND_CARDS - hand_count
+
+	for i in range(cards_to_draw):
 		if deck.is_empty():
-			break
-		
-		if $Hand.get_child_count() >= 5:
-			$Info.text = "Your hand is full!"
 			break
 
 		var card_data = deck.pop_back()
@@ -143,44 +157,109 @@ func draw():
 
 		$Hand.add_child(card)
 		card.set_card(card_data["name"], card_data["value"], card_data.get("texture", null))
+		card.set_meta("card_data", card_data)
 		card.card_selected.connect(select_card)
+		
+		hand_count += 1
 
-	$DrawPile/CardAmount.text = str(deck.size())
+	update_draw_pile_count()
+	
+	refresh_draw_pile_display()
 
+func update_draw_pile_count():
+	if has_node("DrawButton/CardAmount"):
+		$DrawButton/CardAmount.text = str(deck.size())
+	elif has_node("DrawPile/CardAmount"):
+		$DrawPile/CardAmount.text = str(deck.size())
 
+func toggle_draw_view():
+	if not has_node("DrawPile"):
+		return
+	$DrawPile.visible = not $DrawPile.visible
+	if $DrawPile.visible:
+		refresh_draw_pile_display()
+
+func toggle_discard_view():
+	if not has_node("DiscardPile"):
+		return
+	$DiscardPile.visible = not $DiscardPile.visible
+	if $DiscardPile.visible:
+		refresh_discard_pile_display()
+
+func refresh_draw_pile_display():
+	var container = $DrawPile if not has_node("DrawPile/DrawPile2") else $DrawPile/DrawPile2
+	
+	for child in container.get_children():
+		if child.has_meta("card_data") or child.has_method("set_card"):
+			child.queue_free()
+		
+	for card_data in deck:
+		var card_preview = CARD_SCENE.instantiate()
+		container.add_child(card_preview)
+		card_preview.set_card(card_data["name"], card_data["value"], card_data["texture"])
+		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func refresh_discard_pile_display():
+	var container = $DiscardPile if not has_node("DiscardPile/DiscardPile2") else $DiscardPile/DiscardPile2
+	
+	for child in container.get_children():
+		if child.has_meta("card_data") or child.has_method("set_card"):
+			child.queue_free()
+		
+	for card_data in disc:
+		var card_preview = CARD_SCENE.instantiate()
+		container.add_child(card_preview)
+		card_preview.set_card(card_data["name"], card_data["value"], card_data["texture"])
+		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func next_turn():
+	balance += current_score
+	
+	for child in $Hand.get_children():
+		if child.has_meta("card_data"):
+			disc.append(child.get_meta("card_data"))
+		child.queue_free()
+	
+	for child in $PlayedCards.get_children():
+		if child.has_meta("card_data"):
+			disc.append(child.get_meta("card_data"))
+		child.queue_free()
+		
+	hand_count = 0
+	current_score = 0
+	if has_node("Info"): $Info.text = "Next turn started! Cards drawn."
+	
+	draw()
+	
+	update_ui()
+	
+	if has_node("DiscardPile") and $DiscardPile.visible:
+		refresh_discard_pile_display()
+	if has_node("DrawPile") and $DrawPile.visible:
+		refresh_draw_pile_display()
 
 func select_card(card):
 	if card.get_parent() == $Hand:
 		if $PlayedCards.get_child_count() >= MAX_PLAYED_CARDS:
-			$Info.text = "PlayedCards is full! (Max 3)"
+			if has_node("Info"): $Info.text = "PlayedCards is full! (Max 3)"
 			return
 		
-		$Info.text = "Played: " + card.card_name
+		if has_node("Info"): $Info.text = "Played: " + card.card_name
 		card.set_highlighted(true)
 		card.reparent($PlayedCards)
+		hand_count -= 1
 		
 	elif card.get_parent() == $PlayedCards:
-		$Info.text = "Returned to hand: " + card.card_name
+		if has_node("Info"): $Info.text = "Returned to hand: " + card.card_name
 		card.set_highlighted(false)
 		card.reparent($Hand)
+		hand_count += 1
 	
 	update_score()
 
-
 func update_score() -> void:
-	var color_sums: Dictionary = {
-		"r": 0,
-		"b": 0,
-		"y": 0,
-		"w": 0
-	}
-	
-	var color_counts: Dictionary = {
-		"r": 0,
-		"b": 0,
-		"y": 0,
-		"w": 0
-	}
+	var color_sums: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
+	var color_counts: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
 	
 	for card in $PlayedCards.get_children():
 		var c_name = card.card_name.to_lower()
@@ -191,32 +270,20 @@ func update_score() -> void:
 				color_sums[color_key] += c_value
 				color_counts[color_key] += c_name.count(color_key)
 
-	var total_score: int = 0
-	
+	current_score = 0
 	for color_key in color_sums.keys():
 		var sum_val = color_sums[color_key]
 		var count_val = color_counts[color_key]
-		
 		if count_val > 0:
-			var subtotal = sum_val * count_val
-			total_score += subtotal
+			current_score += sum_val * count_val
 
-	$ScoreLabel.text = "Score: " + str(total_score)
+	update_ui()
 
-
-func discard():
-	for child in $Hand.get_children():
-		disc.append(child)
-		child.queue_free()
-	
-	for child in $PlayedCards.get_children():
-		child.set_highlighted(false)
-		disc.append(child)
-		child.queue_free()
-	
-	# Aktualizujemy wynik po wyczyszczeniu stołu
-	update_score()
-	$Info.text = "Discarded all cards to discard pile! Total in disc: " + str(disc.size())
+func update_ui() -> void:
+	if has_node("ScoreLabel"):
+		$ScoreLabel.text = "Score: " + str(current_score)
+	if has_node("BalanceLabel"):
+		$BalanceLabel.text = "Balance: " + str(balance)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

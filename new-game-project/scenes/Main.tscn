@@ -24,6 +24,9 @@ region = Rect2(0, 0, 700, 825)
 default_font = ExtResource("11_wp0k4")
 Label/constants/outline_size = 10
 
+[sub_resource type="Theme" id="Theme_bhunq"]
+Button/fonts/font = ExtResource("11_wp0k4")
+
 [node name="Main" type="Control" unique_id=1582818605]
 layout_mode = 3
 anchors_preset = 15
@@ -58,7 +61,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="DrawPile" type="Button" parent="." unique_id=875286229]
+[node name="DrawButton" type="Button" parent="." unique_id=875286229]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -69,7 +72,7 @@ offset_right = 190.0
 offset_bottom = -30.800049
 grow_vertical = 0
 
-[node name="TextureRect" type="TextureRect" parent="DrawPile" unique_id=1342831332]
+[node name="TextureRect" type="TextureRect" parent="DrawButton" unique_id=1342831332]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,7 +83,7 @@ texture = SubResource("AtlasTexture_bhunq")
 expand_mode = 5
 stretch_mode = 6
 
-[node name="CardAmount" type="Label" parent="DrawPile" unique_id=554856672]
+[node name="CardAmount" type="Label" parent="DrawButton" unique_id=554856672]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -118,7 +121,7 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
 
-[node name="DiscardPile" type="Button" parent="." unique_id=1594138061]
+[node name="DiscardButton" type="Button" parent="." unique_id=1594138061]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -132,7 +135,7 @@ offset_bottom = -30.800049
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="TextureRect" type="TextureRect" parent="DiscardPile" unique_id=1337630261]
+[node name="TextureRect" type="TextureRect" parent="DiscardButton" unique_id=1337630261]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -173,3 +176,66 @@ grow_horizontal = 2
 theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
+
+[node name="NextTurnButton" type="Button" parent="." unique_id=1521237049]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -310.0
+offset_right = -30.0
+offset_bottom = -256.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_bhunq")
+theme_override_font_sizes/font_size = 26
+text = "Next Turn"
+
+[node name="BalanceLabel" type="Label" parent="." unique_id=578175461]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 30.0
+offset_right = -30.0
+offset_bottom = 142.0
+grow_horizontal = 0
+theme = SubResource("Theme_lhr70")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="DiscardPile" type="HFlowContainer" parent="." unique_id=1348644712]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = -29.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 20
+
+[node name="DrawPile" type="HFlowContainer" parent="." unique_id=408556866]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = -29.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 20
