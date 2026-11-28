@@ -85,67 +85,57 @@ var deck = [
 	{"name": "byw3", "value": 4, "sheet": 5, "col": 0, "row": 2},
 ]
 
+const MAX_PLAYED_CARDS: int = 3
+const MAX_HAND_CARDS: int = 5
+
 const CARD_WIDTH = 696
 const CARD_HEIGHT = 822
-const COLS = 5
-
-# Margins
 const SPACING_X = 6.7
 const SPACING_Y = 5.6
+
+var hand_count: int = 0
+var disc: Array = []
+var balance: int = 0
+var current_score: int = 0
 
 func setup_card_textures() -> void:
 	for card_data in deck:
 		var sheet_index = card_data.get("sheet", 0)
-		
 		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
-			print("Error: Sheet index ", sheet_index, " is missing or not assigned!")
 			continue
 		
-		# Atlas - podzial obrazu na karty
 		var atlas_tex = AtlasTexture.new()
 		atlas_tex.atlas = master_sheets[sheet_index]
 		
-		var col = card_data["col"]
-		var row = card_data["row"]
-		
-		var x_pos = col * (CARD_WIDTH + SPACING_X)
-		var y_pos = row * (CARD_HEIGHT + SPACING_Y)
+		var x_pos = card_data["col"] * (CARD_WIDTH + SPACING_X)
+		var y_pos = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
 		
 		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
 		card_data["texture"] = atlas_tex
-		
-		print("Loaded card: ", card_data["name"], " at pixel position X: ", x_pos, ", Y: ", y_pos)
-
 
 func _ready():
 	setup_card_textures()
 	deck.shuffle()
 
-	$DrawPile.text = "DRAW"
-	$DrawPile.disabled = false
+	$DrawButton.pressed.connect(toggle_draw_view)
+	$DiscardButton.pressed.connect(toggle_discard_view)
+	$NextTurnButton.pressed.connect(next_turn)
 
-	$DrawPile.pressed.connect(draw)
-	
-	$DiscardPile.text = "DISCARD"
-	$DiscardPile.disabled = false
-
-	$DiscardPile.pressed.connect(discard)
-
-	print("Game ready!")
-
+	update_draw_pile_count()
+	$DrawPile.visible = false
+	$DiscardPile.visible = false
+	update_ui()
+	draw()
 
 func draw():
-	if $Hand.get_child_count() >= 5:
-		$Info.text = "Your hand is full!"
+	if deck.is_empty():
+		$Info.text = "Deck is empty!"
 		return
 
+	var cards_to_draw = MAX_HAND_CARDS - hand_count
 
-	for i in range(5):
+	for i in range(cards_to_draw):
 		if deck.is_empty():
-			break
-		
-		if $Hand.get_child_count() >= 5:
-			$Info.text = "Your hand is full!"
 			break
 
 		var card_data = deck.pop_back()
@@ -153,22 +143,130 @@ func draw():
 
 		$Hand.add_child(card)
 		card.set_card(card_data["name"], card_data["value"], card_data.get("texture", null))
+		card.set_meta("card_data", card_data)
 		card.card_selected.connect(select_card)
+		
+		hand_count += 1
 
-	$Info.text = "Drew cards. Cards left in deck: " + str(deck.size())
+	update_draw_pile_count()
+	refresh_draw_pile_display()
 
+func update_draw_pile_count():
+	$DrawButton/CardAmount.text = str(deck.size())
 
-func discard():
+func toggle_draw_view():
+	$DrawPile.visible = not $DrawPile.visible
+	if $DrawPile.visible:
+		refresh_draw_pile_display()
+
+func toggle_discard_view():
+	$DiscardPile.visible = not $DiscardPile.visible
+	if $DiscardPile.visible:
+		refresh_discard_pile_display()
+
+func refresh_draw_pile_display():
+	var container = $DrawPile/ScrollContainer/DrawPile2 if has_node("DrawPile/ScrollContainer/DrawPile2") else $DrawPile
+	
+	for child in container.get_children():
+		if child.has_meta("card_data") or child.has_method("set_card"):
+			child.queue_free()
+		
+	for card_data in deck:
+		var card_preview = CARD_SCENE.instantiate()
+		container.add_child(card_preview)
+		card_preview.set_card(card_data["name"], card_data["value"], card_data["texture"])
+		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func refresh_discard_pile_display():
+	var container = $DiscardPile/ScrollContainer/DiscardPile2 if has_node("DiscardPile/ScrollContainer/DiscardPile2") else $DiscardPile
+	
+	for child in container.get_children():
+		if child.has_meta("card_data") or child.has_method("set_card"):
+			child.queue_free()
+		
+	for card_data in disc:
+		var card_preview = CARD_SCENE.instantiate()
+		container.add_child(card_preview)
+		card_preview.set_card(card_data["name"], card_data["value"], card_data["texture"])
+		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func next_turn():
+	balance += current_score
+	
 	for child in $Hand.get_children():
+		if child.has_meta("card_data"):
+			disc.append(child.get_meta("card_data"))
 		child.queue_free()
 	
-	$Info.text = "Discarded hand!"
-
+	for child in $PlayedCards.get_children():
+		if child.has_meta("card_data"):
+			disc.append(child.get_meta("card_data"))
+		child.queue_free()
+		
+	hand_count = 0
+	current_score = 0
+	$Info.text = "Next turn started! Cards drawn."
+	
+	draw()
+	update_ui()
+	
+	if $DiscardPile.visible:
+		refresh_discard_pile_display()
+	if $DrawPile.visible:
+		refresh_draw_pile_display()
 
 func select_card(card):
-	$Info.text = "Selected: " + card.card_name
+	if card.get_parent() == $Hand:
+		if $PlayedCards.get_child_count() >= MAX_PLAYED_CARDS:
+			$Info.text = "PlayedCards is full! (Max 3)"
+			return
+		
+		$Info.text = "Played: " + card.card_name
+		card.set_highlighted(true)
+		card.reparent($PlayedCards)
+		hand_count -= 1
+		
+	elif card.get_parent() == $PlayedCards:
+		$Info.text = "Returned to hand: " + card.card_name
+		card.set_highlighted(false)
+		card.reparent($Hand)
+		hand_count += 1
+	
+	update_score()
 
+func update_score() -> void:
+	var color_sums: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
+	var color_counts: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
+	
+	for card in $PlayedCards.get_children():
+		var c_name = card.card_name.to_lower()
+		var c_value = card.card_value
+		
+		for color_key in color_sums.keys():
+			if color_key in c_name:
+				color_sums[color_key] += c_value
+				color_counts[color_key] += c_name.count(color_key)
 
-func _input(event):
+	current_score = 0
+	for color_key in color_sums.keys():
+		var sum_val = color_sums[color_key]
+		var count_val = color_counts[color_key]
+		if count_val > 0:
+			current_score += sum_val * count_val
+
+	update_ui()
+
+func update_ui() -> void:
+	$ScoreLabel.text = "Score: " + str(current_score)
+	$BalanceLabel.text = "Balance: " + str(balance)
+
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		get_tree().quit()
+		if $DrawPile.visible:
+			$DrawPile.visible = false
+			get_viewport().set_input_as_handled()
+		elif $DiscardPile.visible:
+			$DiscardPile.visible = false
+			get_viewport().set_input_as_handled()
+		else:
+			get_tree().quit()
