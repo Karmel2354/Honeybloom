@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dxsj3ci4fevj3"]
+
+[node name="Level" type="Control" unique_id=1590398943]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

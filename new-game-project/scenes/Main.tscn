@@ -195,6 +195,16 @@ theme = SubResource("Theme_bhunq")
 theme_override_font_sizes/font_size = 26
 text = "Next Turn"
 
+[node name="LevelLabel" type="Label" parent="." unique_id=445538680]
+layout_mode = 1
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 150.0
+offset_bottom = 142.0
+theme = SubResource("Theme_lhr70")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
 [node name="BalanceLabel" type="Label" parent="." unique_id=578175461]
 layout_mode = 1
 anchors_preset = 1

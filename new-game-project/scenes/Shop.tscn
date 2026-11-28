@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cd0h1mcomskem"]
+
+[ext_resource type="Script" uid="uid://bfr8ff2wsbu7x" path="res://scripts/shop.gd" id="1_rgcs7"]
+
+[node name="Shop" type="Control" unique_id=1983713725]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rgcs7")
+
+[node name="ContinueButton" type="Button" parent="." unique_id=204121506]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
