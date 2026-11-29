@@ -1,6 +1,33 @@
 [gd_scene format=3 uid="uid://cd0h1mcomskem"]
 
 [ext_resource type="Script" uid="uid://bfr8ff2wsbu7x" path="res://scripts/shop.gd" id="1_rgcs7"]
+[ext_resource type="Texture2D" uid="uid://c05kih8i4knb4" path="res://assets/background_edited.jpg" id="2_cimqq"]
+[ext_resource type="Shader" uid="uid://c7dyv8jfy76kr" path="res://assets/blur.gdshader" id="3_yltc6"]
+[ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="4_fpbbi"]
+[ext_resource type="Texture2D" uid="uid://k7v1skp7xi4g" path="res://assets/cards/colourdeckbuilder_cardart-reverse.png" id="5_yltc6"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m0qts"]
+shader = ExtResource("3_yltc6")
+shader_parameter/blur_amount = 0.90000004275
+
+[sub_resource type="Theme" id="Theme_ht580"]
+Button/fonts/font = ExtResource("4_fpbbi")
+
+[sub_resource type="Theme" id="Theme_skkvx"]
+default_font = ExtResource("4_fpbbi")
+Label/constants/outline_size = 10
+
+[sub_resource type="Theme" id="Theme_eo1la"]
+default_font = ExtResource("4_fpbbi")
+Label/constants/outline_size = 10
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpbbi"]
+atlas = ExtResource("5_yltc6")
+region = Rect2(0, 0, 700, 825)
+
+[sub_resource type="Theme" id="Theme_m0qts"]
+default_font = ExtResource("4_fpbbi")
+Label/constants/outline_size = 10
 
 [node name="Shop" type="Control" unique_id=1983713725]
 layout_mode = 3
@@ -11,7 +38,152 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_rgcs7")
 
-[node name="ContinueButton" type="Button" parent="." unique_id=204121506]
+[node name="Background" type="TextureRect" parent="." unique_id=1784105372]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_cimqq")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1185055111]
+material = SubResource("ShaderMaterial_m0qts")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NextLevelButton" type="Button" parent="." unique_id=20833350]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -310.0
+offset_right = -30.0
+offset_bottom = -256.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_ht580")
+theme_override_font_sizes/font_size = 26
+text = "Next Level"
+
+[node name="BalanceLabel" type="Label" parent="." unique_id=1717265811]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 30.0
+offset_right = -30.0
+offset_bottom = 142.0
+grow_horizontal = 0
+theme = SubResource("Theme_skkvx")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="." unique_id=166296455]
 layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 150.0
+offset_bottom = 142.0
+theme = SubResource("Theme_eo1la")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="CardsOffered" type="GridContainer" parent="." unique_id=382869734]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -575.0
+offset_top = -250.0
+offset_right = 575.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 35
+theme_override_constants/v_separation = 24
+columns = 5
+
+[node name="DeckButton" type="Button" parent="." unique_id=1824825552]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -218.0
+offset_right = 190.0
+offset_bottom = -30.800049
+grow_vertical = 0
+
+[node name="TextureRect" type="TextureRect" parent="DeckButton" unique_id=738210584]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_fpbbi")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="CardAmount" type="Label" parent="DeckButton" unique_id=10350500]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -52.999954
+offset_right = -12.0
+offset_bottom = -3.9999542
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_m0qts")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 2
+
+[node name="DeckPile" type="Panel" parent="." unique_id=796274261]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="DeckPile" unique_id=2061244118]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = -29.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+vertical_scroll_mode = 3
+
+[node name="DeckPile2" type="GridContainer" parent="DeckPile/ScrollContainer" unique_id=414172262]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 35
+theme_override_constants/v_separation = 24
+columns = 8

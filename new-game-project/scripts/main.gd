@@ -12,50 +12,34 @@ const CARD_HEIGHT = 822
 const SPACING_X = 6.7
 const SPACING_Y = 5.6
 
-var hand_count: int = 0
-var disc: Array = []
-var current_score: int = 0
-
+var player_deck: Array = []
 var deck: Array = []
-
+var disc: Array = []
+var hand_count: int = 0
+var current_score: int = 0
 
 func setup_card_textures() -> void:
 	for card_data in GameManager.all_cards:
-		if not card_data.has_all(["name", "value", "sheet", "col", "row"]):
-			print("Niekompletna karta: ", card_data)
-			continue
 		var sheet_index = card_data.get("sheet", 0)
-
 		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
 			continue
-
+		
 		var atlas_tex = AtlasTexture.new()
 		atlas_tex.atlas = master_sheets[sheet_index]
-
+		
 		var x_pos = card_data["col"] * (CARD_WIDTH + SPACING_X)
 		var y_pos = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
-
-		atlas_tex.region = Rect2(
-			x_pos,
-			y_pos,
-			CARD_WIDTH,
-			CARD_HEIGHT
-		)
-
+		
+		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
 		card_data["texture"] = atlas_tex
 
-
 func setup_player_deck() -> void:
-	deck.clear()
-
+	player_deck.clear()
 	for card_name in GameManager.player_deck:
 		for card_data in GameManager.all_cards:
 			if card_data["name"] == card_name:
-				deck.append(card_data.duplicate())
+				player_deck.append(card_data.duplicate())
 				break
-
-	deck.shuffle()
-
 
 func _ready():
 	setup_card_textures()
@@ -69,11 +53,30 @@ func _ready():
 	$DrawPile.visible = false
 	$DiscardPile.visible = false
 	update_ui()
+	
+	start_level()
+
+func start_level() -> void:
+	disc.clear()
+	deck = player_deck.duplicate(true)
+	deck.shuffle()
+	
+	for child in $Hand.get_children():
+		child.queue_free()
+	for child in $PlayedCards.get_children():
+		child.queue_free()
+		
+	hand_count = 0
+	current_score = 0
+	
+	$NextTurnButton.text = "Next Turn"
+	
+	update_draw_pile_count()
+	update_ui()
 	draw()
 
 func draw():
 	if deck.is_empty():
-		$Info.text = "Deck is empty!"
 		return
 
 	var cards_to_draw = MAX_HAND_CARDS - hand_count
@@ -94,6 +97,9 @@ func draw():
 
 	update_draw_pile_count()
 	refresh_draw_pile_display()
+	
+	if deck.is_empty():
+		$NextTurnButton.text = "End Round"
 
 func update_draw_pile_count():
 	$DrawButton/CardAmount.text = str(deck.size())
@@ -149,8 +155,17 @@ func next_turn():
 		
 	hand_count = 0
 	current_score = 0
-	$Info.text = "Next turn started! Cards drawn."
 	
+	if deck.is_empty():
+		if GameManager.current_round >= 5:
+			GameManager.current_round = 1
+			get_tree().change_scene_to_file("res://scenes/NextLevel.tscn")
+		else:
+			GameManager.current_round += 1
+			start_level()
+		return
+	
+	$Info.text = "Next turn started! Cards drawn."
 	draw()
 	update_ui()
 	
@@ -159,20 +174,19 @@ func next_turn():
 	if $DrawPile.visible:
 		refresh_draw_pile_display()
 
+func advance_to_next_level() -> void:
+	GameManager.current_level += 1
+	start_level()
+
 func select_card(card):
 	if card.get_parent() == $Hand:
 		if $PlayedCards.get_child_count() >= MAX_PLAYED_CARDS:
-			$Info.text = "PlayedCards is full! (Max 3)"
 			return
 		
-		$Info.text = "Played: " + card.card_name
-		card.set_highlighted(true)
 		card.reparent($PlayedCards)
 		hand_count -= 1
 		
 	elif card.get_parent() == $PlayedCards:
-		$Info.text = "Returned to hand: " + card.card_name
-		card.set_highlighted(false)
 		card.reparent($Hand)
 		hand_count += 1
 	
@@ -200,19 +214,15 @@ func update_score() -> void:
 
 	update_ui()
 
-
-func on_level_finished() -> void:
-	if GameManager.current_level % 5 == 0:
-		GameManager.current_level += 1
-		get_tree().change_scene_to_file("res://scenes/Shop.tscn")
-	else:
-		GameManager.current_level += 1
-		get_tree().change_scene_to_file("res://scenes/NextLevel.tscn")
-
-
 func update_ui() -> void:
-	$ScoreLabel.text = "Score: " + str(current_score)
-	$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+	if has_node("ScoreLabel"):
+		$ScoreLabel.text = "Score: " + str(current_score)
+	if has_node("BalanceLabel"):
+		$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+	if has_node("LevelLabel"):
+		$LevelLabel.text = "Level: " + str(GameManager.current_level)
+	if has_node("RoundLabel"):
+		$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

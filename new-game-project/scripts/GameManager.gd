@@ -1,7 +1,8 @@
 extends Node
 
-var balance: int = 0
 var current_level: int = 1
+var current_round: int = 1
+var balance: int = 0
 
 # wszystkie karty
 var all_cards = [

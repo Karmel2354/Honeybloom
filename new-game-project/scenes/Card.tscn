@@ -1,14 +1,19 @@
 [gd_scene format=3 uid="uid://dlunwjbyi1s1i"]
 
 [ext_resource type="Script" uid="uid://bicawnb55t6qq" path="res://scripts/card.gd" id="1_yiag5"]
+[ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="2_tgmmg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sn0t7"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
 border_color = Color(0.92156863, 0.76862746, 0.1764706, 1)
+
+[sub_resource type="Theme" id="Theme_4dx8l"]
+default_font = ExtResource("2_tgmmg")
+Label/constants/outline_size = 10
 
 [node name="Card" type="Button" unique_id=1058770777]
 custom_minimum_size = Vector2(200, 234)
@@ -39,12 +44,34 @@ visible = false
 layout_mode = 2
 
 [node name="HighlightBorder" type="Panel" parent="." unique_id=1643718114]
-visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -105.0
+offset_top = -122.0
+offset_right = 105.0
+offset_bottom = 122.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_sn0t7")
+
+[node name="PriceLabel" type="Label" parent="." unique_id=1718699045]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -52.999954
+offset_right = -12.0
+offset_bottom = -3.9999542
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_4dx8l")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 2
