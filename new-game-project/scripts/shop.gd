@@ -35,6 +35,10 @@ func generate_shop_stock() -> void:
 	
 	for card in GameManager.all_cards:
 		var c_name = card["name"]
+		
+		if c_name in GameManager.player_deck:
+			continue
+			
 		if c_name.ends_with("1"):
 			pool_1.append(card)
 		elif c_name.ends_with("2"):

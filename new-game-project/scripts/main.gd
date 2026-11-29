@@ -87,8 +87,10 @@ func draw():
 
 		var card_data = deck.pop_back()
 		var card = CARD_SCENE.instantiate()
-
 		$Hand.add_child(card)
+
+		card.set_meta("original_index", card.get_index())
+		
 		card.set_card(card_data["name"], card_data["value"], card_data.get("texture", null))
 		card.set_meta("card_data", card_data)
 		card.card_selected.connect(select_card)
@@ -159,7 +161,7 @@ func next_turn():
 	if deck.is_empty():
 		if GameManager.current_round >= 5:
 			GameManager.current_round = 1
-			get_tree().change_scene_to_file("res://scenes/NextLevel.tscn")
+			get_tree().change_scene_to_file("res://scenes/LevelSummary.tscn")
 		else:
 			GameManager.current_round += 1
 			start_level()
@@ -189,6 +191,15 @@ func select_card(card):
 	elif card.get_parent() == $PlayedCards:
 		card.reparent($Hand)
 		hand_count += 1
+		
+		var hand_cards = $Hand.get_children()
+		
+		hand_cards.sort_custom(func(a, b):
+			return a.get_meta("original_index", 0) < b.get_meta("original_index", 0)
+		)
+		
+		for i in range(hand_cards.size()):
+			$Hand.move_child(hand_cards[i], i)
 	
 	update_score()
 

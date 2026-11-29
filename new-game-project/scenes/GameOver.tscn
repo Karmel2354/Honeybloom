@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://cd1ht4r5b1m3s"]
+
+[ext_resource type="Script" uid="uid://copknmidi3g7y" path="res://scripts/game_over.gd" id="1_4noiy"]
+[ext_resource type="Texture2D" uid="uid://c05kih8i4knb4" path="res://assets/background_edited.jpg" id="1_vuicl"]
+[ext_resource type="Shader" uid="uid://c7dyv8jfy76kr" path="res://assets/blur.gdshader" id="2_4noiy"]
+[ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="3_gijjb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vuicl"]
+shader = ExtResource("2_4noiy")
+shader_parameter/blur_amount = 0.90000004275
+
+[sub_resource type="Theme" id="Theme_gijjb"]
+default_font = ExtResource("3_gijjb")
+Label/constants/outline_size = 10
+
+[sub_resource type="Theme" id="Theme_88ekj"]
+default_font = ExtResource("3_gijjb")
+Label/constants/outline_size = 10
+
+[sub_resource type="Theme" id="Theme_4noiy"]
+Button/fonts/font = ExtResource("3_gijjb")
+
+[node name="GameOver" type="Control" unique_id=934426591]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4noiy")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1420183378]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_vuicl")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=430996959]
+material = SubResource("ShaderMaterial_vuicl")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LevelLabel" type="Label" parent="." unique_id=2136113215]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -208.0
+offset_top = -140.0
+offset_right = 208.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_gijjb")
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+
+[node name="GameOver" type="Label" parent="." unique_id=1111875267]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -380.0
+offset_right = 120.0
+offset_bottom = -180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_88ekj")
+theme_override_font_sizes/font_size = 64
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="." unique_id=1359602405]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -185.0
+offset_top = 130.0
+offset_right = 185.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_4noiy")
+theme_override_font_sizes/font_size = 52
+text = "Restart"
+
+[node name="QuitButton" type="Button" parent="." unique_id=1230383120]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -185.0
+offset_top = 330.0
+offset_right = 185.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_4noiy")
+theme_override_font_sizes/font_size = 52
+text = "Quit"
