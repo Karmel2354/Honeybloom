@@ -157,6 +157,10 @@ func refresh_player_deck_display() -> void:
 
 func _on_next_level_pressed() -> void:
 	GameManager.current_level += 1
+	
+	# save
+	GameManager.save_game()
+	
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:

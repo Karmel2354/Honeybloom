@@ -117,6 +117,7 @@ theme_override_constants/separation = 30
 alignment = 1
 
 [node name="Info" type="Label" parent="." unique_id=1067926800]
+visible = false
 modulate = Color(1, 0, 0.6392157, 0.93333334)
 layout_mode = 0
 offset_right = 40.0

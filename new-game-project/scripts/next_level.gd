@@ -1,9 +1,11 @@
 extends Control
 
 func _ready() -> void:
+	var benchmark_cost = GameManager.get_benchmark_cost(GameManager.current_level)
+	
 	$LevelLabel.text = "Level Completed: " + str(GameManager.current_level)
-	$BenchmarkLabel.text = "Benchmark: " + str(GameManager.benchmark)
-	GameManager.balance -= GameManager.benchmark
+	$BenchmarkLabel.text = "Benchmark: " + str(benchmark_cost)
+	GameManager.balance -= benchmark_cost
 	$BalanceLabel.text = "Balance: " + str(GameManager.balance)
 	
 	if GameManager.balance < 0:
