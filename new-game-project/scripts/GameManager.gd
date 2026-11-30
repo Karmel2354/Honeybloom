@@ -8,7 +8,8 @@ var benchmarks: Array[int] = []
 
 func _ready() -> void:
 	for x in range(50):
-		benchmarks.append(25 * x ** 2 + 175 * x + 50)
+		benchmarks.append(25 * x * x + 175 * x + 50)
+	load_game()
 
 
 func get_benchmark_cost(level: int) -> int:
@@ -17,7 +18,6 @@ func get_benchmark_cost(level: int) -> int:
 		return benchmarks[index]
 	
 	return benchmarks[benchmarks.size() - 1]
-
 
 # wszystkie karty
 var all_cards = [
@@ -120,6 +120,64 @@ var player_deck: Array[String] = [
 	"rs1", "bs1", "ys1", "ws1", "ybs1",
 	"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
 ]
+
+
+# save'owanie gry
+const SAVE_PATH = "user://savegame.json"
+
+func save_game() -> void:
+	var save_dict = {
+		"balance": balance,
+		"current_level": current_level,
+		"current_round": current_round,
+		"player_deck": player_deck
+	}
+	
+	var json_string = JSON.stringify(save_dict)
+	
+	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(json_string)
+
+
+func load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		print("Brak pliku zapisu.")
+		return
+		
+	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file:
+		var json_string = file.get_as_text()
+		var json = JSON.new()
+		var parse_result = json.parse(json_string)
+		
+		if parse_result == OK:
+			var save_data = json.get_data()
+			balance = save_data.get("balance", balance)
+			current_level = save_data.get("current_level", current_level)
+			current_round = save_data.get("current_round", current_round)
+			
+			if save_data.has("player_deck"):
+				player_deck.clear()
+				for card_name in save_data["player_deck"]:
+					player_deck.append(str(card_name))
+
+
+func clear_save() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		var err = DirAccess.remove_absolute(SAVE_PATH)
+		if err == OK:
+			print("Plik zapisu został usunięty.")
+		else:
+			print("Nie udało się usunąć pliku zapisu.")
+			
+	balance = 0
+	current_level = 1
+	current_round = 1
+	player_deck = [
+		"rs1", "bs1", "ys1", "ws1", "ybs1",
+		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
+	]
 
 
 func _unhandled_input(event: InputEvent) -> void:
