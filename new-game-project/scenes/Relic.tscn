@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cpa3h8yrkjd30"]
+
+[ext_resource type="Script" uid="uid://dtsd15typaqoy" path="res://scripts/relic.gd" id="1_mbpek"]
+
+[node name="Relic" type="TextureRect" unique_id=2086191089]
+custom_minimum_size = Vector2(96, 96)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("1_mbpek")

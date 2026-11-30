@@ -4,6 +4,7 @@ var current_level: int = 1
 var current_round: int = 1
 var balance: int = 0
 var benchmarks: Array[int] = []
+var player_relics: Array[String] = []
 
 
 func _ready() -> void:
@@ -18,6 +19,10 @@ func get_benchmark_cost(level: int) -> int:
 		return benchmarks[index]
 	
 	return benchmarks[benchmarks.size() - 1]
+
+
+func has_relic(relic_name: String) -> bool:
+	return relic_name in player_relics
 
 # wszystkie karty
 var all_cards = [
@@ -127,18 +132,18 @@ const SAVE_PATH = "user://savegame.json"
 
 func save_game() -> void:
 	var save_dict = {
-		"balance": balance,
+		"nectar": balance,
 		"current_level": current_level,
 		"current_round": current_round,
-		"player_deck": player_deck
+		"player_deck": player_deck,
+		"player_relics": player_relics
 	}
 	
 	var json_string = JSON.stringify(save_dict)
-	
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(json_string)
-
+		print("Gra i pszczoły zostały zapisane!")
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -153,23 +158,26 @@ func load_game() -> void:
 		
 		if parse_result == OK:
 			var save_data = json.get_data()
-			balance = save_data.get("balance", balance)
-			current_level = save_data.get("current_level", current_level)
-			current_round = save_data.get("current_round", current_round)
-			
-			if save_data.has("player_deck"):
-				player_deck.clear()
-				for card_name in save_data["player_deck"]:
-					player_deck.append(str(card_name))
-
+			if typeof(save_data) == TYPE_DICTIONARY:
+				balance = int(save_data.get("nectar", balance))
+				current_level = int(save_data.get("current_level", current_level))
+				current_round = int(save_data.get("current_round", current_round))
+				
+				if save_data.has("player_deck") and typeof(save_data["player_deck"]) == TYPE_ARRAY:
+					player_deck.clear()
+					for card_name in save_data["player_deck"]:
+						player_deck.append(str(card_name))
+						
+				if save_data.has("player_relics") and typeof(save_data["player_relics"]) == TYPE_ARRAY:
+					player_relics.clear()
+					for relic in save_data["player_relics"]:
+						player_relics.append(str(relic))
+						
+			print("Gra i pszczoły zostały wczytane pomyślnie!")
 
 func clear_save() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
-		var err = DirAccess.remove_absolute(SAVE_PATH)
-		if err == OK:
-			print("Plik zapisu został usunięty.")
-		else:
-			print("Nie udało się usunąć pliku zapisu.")
+		DirAccess.remove_absolute(SAVE_PATH)
 			
 	balance = 0
 	current_level = 1
@@ -178,6 +186,7 @@ func clear_save() -> void:
 		"rs1", "bs1", "ys1", "ws1", "ybs1",
 		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
 	]
+	player_relics.clear()
 
 
 func _unhandled_input(event: InputEvent) -> void:

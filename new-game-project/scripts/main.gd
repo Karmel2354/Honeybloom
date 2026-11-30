@@ -1,6 +1,7 @@
 extends Control
 
 const CARD_SCENE = preload("res://scenes/Card.tscn")
+const RELIC_ICON_SCENE = preload("res://scenes/Relic.tscn")
 
 @export var master_sheets: Array[Texture2D]
 
@@ -44,6 +45,14 @@ func setup_player_deck() -> void:
 func _ready():
 	setup_card_textures()
 	setup_player_deck()
+	
+	if GameManager.player_relics.is_empty():
+		GameManager.player_relics.append("test_bee")
+		GameManager.player_relics.append("test_bee")
+		GameManager.player_relics.append("test_bee")
+		GameManager.player_relics.append("test_bee")
+		GameManager.player_relics.append("test_bee")
+	refresh_relics_display()
 
 	$DrawButton.pressed.connect(toggle_draw_view)
 	$DiscardButton.pressed.connect(toggle_discard_view)
@@ -117,6 +126,21 @@ func toggle_discard_view():
 	$DiscardPile.visible = not $DiscardPile.visible
 	if $DiscardPile.visible:
 		refresh_discard_pile_display()
+
+
+func refresh_relics_display() -> void:
+	var container = $RelicContainer
+	
+	for child in container.get_children():
+		child.queue_free()
+		
+	for relic_name in GameManager.player_relics:
+		var icon_node = RELIC_ICON_SCENE.instantiate()
+		container.add_child(icon_node)
+		
+		#var tex = load("res://assets/bees/" + bee_name + ".png")
+		var tex = load("res://assets/bees/bee.jpg")
+		icon_node.setup(relic_name, tex)
 
 func refresh_draw_pile_display():
 	var container = $DrawPile/ScrollContainer/DrawPile2 if has_node("DrawPile/ScrollContainer/DrawPile2") else $DrawPile
@@ -229,7 +253,7 @@ func update_score() -> void:
 
 func update_ui() -> void:
 	var current_benchmark = GameManager.get_benchmark_cost(GameManager.current_level)
-	$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+	$BalanceLabel.text = "Nectar: " + str(GameManager.balance)
 	$BenchmarkLabel.text = "Benchmark: " + str(current_benchmark)
 	$LevelLabel.text = "Level: " + str(GameManager.current_level)
 	$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"

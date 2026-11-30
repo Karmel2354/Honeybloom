@@ -17,10 +17,13 @@ func _ready() -> void:
 		
 	if has_node("NextLevelButton"):
 		$NextLevelButton.pressed.connect(_on_next_level_pressed)
+	
+	$DeckPile/CloseButton.pressed.connect(func(): $DeckPile.visible = false)
+
 
 func update_ui() -> void:
 	if has_node("BalanceLabel"):
-		$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+		$BalanceLabel.text = "Nectar: " + str(GameManager.balance)
 	if has_node("LevelLabel"):
 		$LevelLabel.text = "Level: " + str(GameManager.current_level)
 	if has_node("DeckButton/CardAmount"):
@@ -129,6 +132,19 @@ func handle_card_click(card_data: Dictionary, card_ui_node: Control) -> void:
 	else:
 		if has_node("Info"):
 			$Info.text = "Za mało złota! (Potrzeba: $" + str(cost) + ")"
+
+func award_random_bee() -> void:
+	var available_bees = ["tax_shield", "lucky_draw", "golden_coin"]
+	var pool = []
+	for b in available_bees:
+		if not GameManager.has_relic(b):
+			pool.append(b)
+			
+	if pool.size() > 0:
+		pool.shuffle()
+		var won_bee = pool[0]
+		GameManager.player_relics.append(won_bee)
+		print("Zdobyto nowa pszczole: " + won_bee)
 
 func toggle_player_deck_view() -> void:
 	if has_node("DeckPile"):

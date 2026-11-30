@@ -13,11 +13,11 @@ shader_parameter/blur_amount = 0.90000004275
 [sub_resource type="Theme" id="Theme_ht580"]
 Button/fonts/font = ExtResource("4_fpbbi")
 
-[sub_resource type="Theme" id="Theme_skkvx"]
+[sub_resource type="Theme" id="Theme_fpbbi"]
 default_font = ExtResource("4_fpbbi")
 Label/constants/outline_size = 10
 
-[sub_resource type="Theme" id="Theme_eo1la"]
+[sub_resource type="Theme" id="Theme_skkvx"]
 default_font = ExtResource("4_fpbbi")
 Label/constants/outline_size = 10
 
@@ -28,6 +28,9 @@ region = Rect2(0, 0, 700, 825)
 [sub_resource type="Theme" id="Theme_m0qts"]
 default_font = ExtResource("4_fpbbi")
 Label/constants/outline_size = 10
+
+[sub_resource type="Theme" id="Theme_yltc6"]
+Button/fonts/font = ExtResource("4_fpbbi")
 
 [node name="Shop" type="Control" unique_id=1983713725]
 layout_mode = 3
@@ -78,27 +81,31 @@ theme = SubResource("Theme_ht580")
 theme_override_font_sizes/font_size = 26
 text = "Next Level"
 
-[node name="BalanceLabel" type="Label" parent="." unique_id=1717265811]
+[node name="BalanceLabel" type="Label" parent="." unique_id=1069046330]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 100.0
+offset_right = 120.0
+offset_bottom = 324.0
+grow_horizontal = 2
+theme = SubResource("Theme_fpbbi")
+theme_override_font_sizes/font_size = 80
+horizontal_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="." unique_id=589321829]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
+offset_left = -149.0
 offset_top = 30.0
-offset_right = -30.0
+offset_right = -29.0
 offset_bottom = 142.0
 grow_horizontal = 0
 theme = SubResource("Theme_skkvx")
-theme_override_font_sizes/font_size = 28
-horizontal_alignment = 1
-
-[node name="LevelLabel" type="Label" parent="." unique_id=166296455]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 30.0
-offset_right = 150.0
-offset_bottom = 142.0
-theme = SubResource("Theme_eo1la")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
@@ -187,3 +194,18 @@ size_flags_horizontal = 3
 theme_override_constants/h_separation = 35
 theme_override_constants/v_separation = 24
 columns = 8
+
+[node name="CloseButton" type="Button" parent="DeckPile" unique_id=792324758]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -84.0
+offset_right = 190.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme = SubResource("Theme_yltc6")
+theme_override_font_sizes/font_size = 26
+text = "Exit
+"

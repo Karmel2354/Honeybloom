@@ -1,10 +1,11 @@
 extends Control
 
 func _ready() -> void:
-	GameManager.clear_save()
 	$LevelLabel.text = "Lost on Level: " + str(GameManager.current_level)
 	$RestartButton.pressed.connect(_on_restart_pressed)
 	$QuitButton.pressed.connect(_on_quit_pressed)
+	GameManager.clear_save()
+
 
 func _on_restart_pressed() -> void:
 	GameManager.balance = 0

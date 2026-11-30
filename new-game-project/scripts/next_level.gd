@@ -6,7 +6,7 @@ func _ready() -> void:
 	$LevelLabel.text = "Level Completed: " + str(GameManager.current_level)
 	$BenchmarkLabel.text = "Benchmark: " + str(benchmark_cost)
 	GameManager.balance -= benchmark_cost
-	$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+	$BalanceLabel.text = "Nectar: " + str(GameManager.balance)
 	
 	if GameManager.balance < 0:
 		get_tree().change_scene_to_file("res://scenes/GameOver.tscn")

@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://07ae8g3x77mj" path="res://assets/cards/colourdeckbuilder_cardart-batch3.png" id="4_wp0k4"]
 [ext_resource type="Texture2D" uid="uid://h7geq40q8cv7" path="res://assets/cards/colourdeckbuilder_cardart-batch4.png" id="5_bjd11"]
 [ext_resource type="Texture2D" uid="uid://peqsprndb0m" path="res://assets/cards/colourdeckbuilder_cardart-batch5.png" id="6_qmy6f"]
-[ext_resource type="Texture2D" uid="uid://bvqu7siwonqj8" path="res://assets/cards/colourdeckbuilder_cardart-batch6.png" id="7_mwfav"]
+[ext_resource type="Texture2D" uid="uid://celwqn2rrf5xa" path="res://assets/cards/colourdeckbuilder_cardart-batch6.png" id="7_mwfav"]
 [ext_resource type="Texture2D" uid="uid://k7v1skp7xi4g" path="res://assets/cards/colourdeckbuilder_cardart-reverse.png" id="10_lhr70"]
 [ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="11_wp0k4"]
 
@@ -237,6 +237,16 @@ grow_horizontal = 0
 theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
+
+[node name="RelicContainer" type="GridContainer" parent="." unique_id=1640305623]
+layout_mode = 1
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 430.0
+offset_bottom = 230.0
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 5
 
 [node name="DrawPile" type="Panel" parent="." unique_id=151794841]
 layout_mode = 1
