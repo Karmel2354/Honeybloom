@@ -51,7 +51,9 @@ func _ready():
 
 	update_draw_pile_count()
 	$DrawPile.visible = false
+	$DrawPile/CloseButton.pressed.connect(func(): $DrawPile.visible = false)
 	$DiscardPile.visible = false
+	$DiscardPile/CloseButton.pressed.connect(func(): $DiscardPile.visible = false)
 	update_ui()
 	
 	start_level()
@@ -226,14 +228,18 @@ func update_score() -> void:
 	update_ui()
 
 func update_ui() -> void:
-	if has_node("ScoreLabel"):
-		$ScoreLabel.text = "Score: " + str(current_score)
-	if has_node("BalanceLabel"):
-		$BalanceLabel.text = "Balance: " + str(GameManager.balance)
-	if has_node("LevelLabel"):
-		$LevelLabel.text = "Level: " + str(GameManager.current_level)
-	if has_node("RoundLabel"):
-		$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"
+	var current_benchmark = GameManager.get_benchmark_cost(GameManager.current_level)
+	$BalanceLabel.text = "Balance: " + str(GameManager.balance)
+	$BenchmarkLabel.text = "Benchmark: " + str(current_benchmark)
+	$LevelLabel.text = "Level: " + str(GameManager.current_level)
+	$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"
+	var target_per_turn = (current_benchmark / 5) / ((GameManager.player_deck.size()) / 5)
+	
+	if current_score < target_per_turn:
+		$BalanceLabel.add_theme_color_override("font_color", Color.INDIAN_RED)
+	else:
+		$BalanceLabel.add_theme_color_override("font_color", Color.LIGHT_GREEN)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

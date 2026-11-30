@@ -3,7 +3,21 @@ extends Node
 var current_level: int = 1
 var current_round: int = 1
 var balance: int = 0
-var benchmark: int = 250
+var benchmarks: Array[int] = []
+
+
+func _ready() -> void:
+	for x in range(50):
+		benchmarks.append(25 * x ** 2 + 175 * x + 50)
+
+
+func get_benchmark_cost(level: int) -> int:
+	var index = level - 1
+	if index >= 0 and index < benchmarks.size():
+		return benchmarks[index]
+	
+	return benchmarks[benchmarks.size() - 1]
+
 
 # wszystkie karty
 var all_cards = [

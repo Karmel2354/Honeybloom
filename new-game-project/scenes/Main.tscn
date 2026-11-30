@@ -117,6 +117,7 @@ theme_override_constants/separation = 30
 alignment = 1
 
 [node name="Info" type="Label" parent="." unique_id=1067926800]
+visible = false
 modulate = Color(1, 0, 0.6392157, 0.93333334)
 layout_mode = 0
 offset_right = 40.0
@@ -164,7 +165,7 @@ grow_vertical = 2
 theme_override_constants/separation = 120
 alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="." unique_id=849757607]
+[node name="BalanceLabel" type="Label" parent="." unique_id=849757607]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -175,7 +176,7 @@ offset_right = 120.0
 offset_bottom = 324.0
 grow_horizontal = 2
 theme = SubResource("Theme_lhr70")
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 80
 horizontal_alignment = 1
 
 [node name="NextTurnButton" type="Button" parent="." unique_id=1521237049]
@@ -185,9 +186,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -190.0
+offset_left = -189.0
 offset_top = -310.0
-offset_right = -30.0
+offset_right = -29.0
 offset_bottom = -256.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -197,33 +198,41 @@ text = "Next Turn"
 
 [node name="LevelLabel" type="Label" parent="." unique_id=445538680]
 layout_mode = 1
-offset_left = 30.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -149.0
 offset_top = 30.0
-offset_right = 150.0
+offset_right = -29.0
 offset_bottom = 142.0
+grow_horizontal = 0
 theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
 [node name="RoundLabel" type="Label" parent="." unique_id=117695374]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 82.0
-offset_right = 150.0
-offset_bottom = 194.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -149.0
+offset_top = 78.0
+offset_right = -29.0
+offset_bottom = 190.0
+grow_horizontal = 0
 theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
-[node name="BalanceLabel" type="Label" parent="." unique_id=578175461]
+[node name="BenchmarkLabel" type="Label" parent="." unique_id=578175461]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -150.0
-offset_top = 30.0
+offset_top = 140.0
 offset_right = -30.0
-offset_bottom = 142.0
+offset_bottom = 252.0
 grow_horizontal = 0
 theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 28
@@ -258,6 +267,21 @@ theme_override_constants/h_separation = 35
 theme_override_constants/v_separation = 24
 columns = 8
 
+[node name="CloseButton" type="Button" parent="DrawPile" unique_id=1500235191]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -84.0
+offset_right = 190.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme = SubResource("Theme_bhunq")
+theme_override_font_sizes/font_size = 26
+text = "Exit
+"
+
 [node name="DiscardPile" type="Panel" parent="." unique_id=1281560996]
 layout_mode = 1
 anchors_preset = 15
@@ -286,3 +310,18 @@ size_flags_horizontal = 3
 theme_override_constants/h_separation = 35
 theme_override_constants/v_separation = 24
 columns = 8
+
+[node name="CloseButton" type="Button" parent="DiscardPile" unique_id=10035203]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -84.0
+offset_right = 190.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme = SubResource("Theme_bhunq")
+theme_override_font_sizes/font_size = 26
+text = "Exit
+"
