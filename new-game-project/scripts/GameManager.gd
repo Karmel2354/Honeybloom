@@ -24,6 +24,36 @@ func get_benchmark_cost(level: int) -> int:
 func has_relic(relic_name: String) -> bool:
 	return relic_name in player_relics
 
+
+func get_random_unlocked_bee() -> String:
+	var pool = []
+	for bee_id in ALL_BEES.keys():
+		if not has_relic(bee_id):
+			pool.append(bee_id)
+		
+	if pool.size() > 0:
+		pool.shuffle()
+		return pool[0]
+	return ""
+
+
+# wszystkie relikty/pszczoly
+const ALL_BEES = {
+	"bee_red_flat": {"name": "Czerwona Robotnica", "desc": "+2 do bazy czerwonych kart"},
+	"bee_blue_flat": {"name": "Niebieska Robotnica", "desc": "+2 do bazy niebieskich kart"},
+	"bee_yellow_flat": {"name": "Żółta Robotnica", "desc": "+2 do bazy żółtych kart"},
+	"bee_white_flat": {"name": "Biała Robotnica", "desc": "+2 do bazy białych kart"},
+	
+	"bee_red_mult": {"name": "Czerwona Królowa", "desc": "Mnożnik x1.25 dla czerwonych"},
+	"bee_blue_mult": {"name": "Niebieska Królowa", "desc": "Mnożnik x1.25 dla niebieskich"},
+	"bee_yellow_mult": {"name": "Żółta Królowa", "desc": "Mnożnik x1.25 dla żółtych"},
+	"bee_white_mult": {"name": "Biała Królowa", "desc": "Mnożnik x1.25 dla białych"},
+	
+	"bee_golden_coin": {"name": "Złota Pszczoła", "desc": "+50 złota na start poziomu"},
+	"bee_global_mult": {"name": "Złoty Ul", "desc": "Globalny mnożnik x1.1 do wyniku"}
+}
+
+
 # wszystkie karty
 var all_cards = [
 	{"name": "rs1", "value": 10, "sheet": 0, "col": 0, "row": 0},
@@ -143,7 +173,6 @@ func save_game() -> void:
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(json_string)
-		print("Gra i pszczoły zostały zapisane!")
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -173,7 +202,7 @@ func load_game() -> void:
 					for relic in save_data["player_relics"]:
 						player_relics.append(str(relic))
 						
-			print("Gra i pszczoły zostały wczytane pomyślnie!")
+
 
 func clear_save() -> void:
 	if FileAccess.file_exists(SAVE_PATH):

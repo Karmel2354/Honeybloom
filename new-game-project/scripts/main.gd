@@ -45,13 +45,6 @@ func setup_player_deck() -> void:
 func _ready():
 	setup_card_textures()
 	setup_player_deck()
-	
-	if GameManager.player_relics.is_empty():
-		GameManager.player_relics.append("test_bee")
-		GameManager.player_relics.append("test_bee")
-		GameManager.player_relics.append("test_bee")
-		GameManager.player_relics.append("test_bee")
-		GameManager.player_relics.append("test_bee")
 	refresh_relics_display()
 
 	$DrawButton.pressed.connect(toggle_draw_view)
@@ -202,9 +195,6 @@ func next_turn():
 	if $DrawPile.visible:
 		refresh_draw_pile_display()
 
-func advance_to_next_level() -> void:
-	GameManager.current_level += 1
-	start_level()
 
 func select_card(card):
 	if card.get_parent() == $Hand:
@@ -229,6 +219,7 @@ func select_card(card):
 	
 	update_score()
 
+
 func update_score() -> void:
 	var color_sums: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
 	var color_counts: Dictionary = {"r": 0, "b": 0, "y": 0, "w": 0}
@@ -239,7 +230,14 @@ func update_score() -> void:
 		
 		for color_key in color_sums.keys():
 			if color_key in c_name:
-				color_sums[color_key] += c_value
+				var final_card_value = c_value
+				
+				if color_key == "r" and GameManager.has_relic("bee_red_flat"): final_card_value += 2
+				elif color_key == "b" and GameManager.has_relic("bee_blue_flat"): final_card_value += 2
+				elif color_key == "y" and GameManager.has_relic("bee_yellow_flat"): final_card_value += 2
+				elif color_key == "w" and GameManager.has_relic("bee_white_flat"): final_card_value += 2
+				
+				color_sums[color_key] += final_card_value
 				color_counts[color_key] += c_name.count(color_key)
 
 	current_score = 0
@@ -247,9 +245,20 @@ func update_score() -> void:
 		var sum_val = color_sums[color_key]
 		var count_val = color_counts[color_key]
 		if count_val > 0:
-			current_score += sum_val * count_val
+			var color_score = sum_val * count_val
+			
+			if color_key == "r" and GameManager.has_relic("bee_red_mult"): color_score *= 1.25
+			elif color_key == "b" and GameManager.has_relic("bee_blue_mult"): color_score *= 1.25
+			elif color_key == "y" and GameManager.has_relic("bee_yellow_mult"): color_score *= 1.25
+			elif color_key == "w" and GameManager.has_relic("bee_white_mult"): color_score *= 1.25
+			
+			current_score += int(color_score)
+
+	if GameManager.has_relic("bee_global_mult"):
+		current_score = int(current_score * 1.1)
 
 	update_ui()
+
 
 func update_ui() -> void:
 	var current_benchmark = GameManager.get_benchmark_cost(GameManager.current_level)

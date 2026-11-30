@@ -10,6 +10,8 @@ func _ready() -> void:
 	update_ui()
 	generate_shop_stock()
 	
+	give_random_bee()
+	
 	if has_node("DeckButton"):
 		$DeckButton.pressed.connect(toggle_player_deck_view)
 	if has_node("DeckPile"):
@@ -63,6 +65,18 @@ func generate_shop_stock() -> void:
 		shop_offers.append(pool_1[i])
 	
 	display_shop_offers()
+
+
+func give_random_bee() -> void:
+	var won_bee = GameManager.get_random_unlocked_bee()
+	
+	if won_bee != "":
+		GameManager.player_relics.append(won_bee)
+		GameManager.save_game()
+		print("Zdobyto nową pszczołę: " + GameManager.ALL_BEES[won_bee]["name"])
+	else:
+		print("Gracz ma już odblokowane wszystkie pszczoły!")
+
 
 func get_card_cost(card_name: String) -> int:
 	if card_name.ends_with("1"):
@@ -133,18 +147,6 @@ func handle_card_click(card_data: Dictionary, card_ui_node: Control) -> void:
 		if has_node("Info"):
 			$Info.text = "Za mało złota! (Potrzeba: $" + str(cost) + ")"
 
-func award_random_bee() -> void:
-	var available_bees = ["tax_shield", "lucky_draw", "golden_coin"]
-	var pool = []
-	for b in available_bees:
-		if not GameManager.has_relic(b):
-			pool.append(b)
-			
-	if pool.size() > 0:
-		pool.shuffle()
-		var won_bee = pool[0]
-		GameManager.player_relics.append(won_bee)
-		print("Zdobyto nowa pszczole: " + won_bee)
 
 func toggle_player_deck_view() -> void:
 	if has_node("DeckPile"):
@@ -173,6 +175,8 @@ func refresh_player_deck_display() -> void:
 
 func _on_next_level_pressed() -> void:
 	GameManager.current_level += 1
+	if GameManager.current_round == 1 and GameManager.has_relic("bee_golden_coin"):
+		GameManager.balance += 50
 	
 	# save
 	GameManager.save_game()
