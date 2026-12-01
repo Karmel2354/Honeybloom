@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://oe32fuhxu56o"]
+
+[ext_resource type="Script" uid="uid://ccfhcrxjsxfxe" path="res://scripts/main_menu.gd" id="1_0ykhv"]
+[ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="2_2wh52"]
+[ext_resource type="Texture2D" uid="uid://c05kih8i4knb4" path="res://assets/background_edited.jpg" id="2_ow34m"]
+[ext_resource type="Shader" uid="uid://c7dyv8jfy76kr" path="res://assets/blur.gdshader" id="3_l72w3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_826wr"]
+shader = ExtResource("3_l72w3")
+shader_parameter/blur_amount = 0.90000004275
+
+[sub_resource type="Theme" id="Theme_ow34m"]
+Button/fonts/font = ExtResource("2_2wh52")
+
+[node name="MainMenu" type="Control" unique_id=2039149387]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0ykhv")
+
+[node name="Background" type="TextureRect" parent="." unique_id=145041072]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_ow34m")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=623462148]
+material = SubResource("ShaderMaterial_826wr")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1727700114]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -385.5
+offset_right = 200.0
+offset_bottom = 385.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 125
+
+[node name="StartButton" type="Button" parent="VBoxContainer" unique_id=1842128857]
+layout_mode = 2
+theme = SubResource("Theme_ow34m")
+theme_override_font_sizes/font_size = 52
+text = "Start"
+
+[node name="LoadButton" type="Button" parent="VBoxContainer" unique_id=2099459264]
+layout_mode = 2
+theme = SubResource("Theme_ow34m")
+theme_override_font_sizes/font_size = 52
+text = "Load Game"
+
+[node name="SettingsButton" type="Button" parent="VBoxContainer" unique_id=1910665541]
+layout_mode = 2
+theme = SubResource("Theme_ow34m")
+theme_override_font_sizes/font_size = 52
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="VBoxContainer" unique_id=137931528]
+layout_mode = 2
+theme = SubResource("Theme_ow34m")
+theme_override_font_sizes/font_size = 52
+text = "Quit"
