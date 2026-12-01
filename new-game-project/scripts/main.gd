@@ -274,6 +274,7 @@ func update_ui() -> void:
 		$BalanceLabel.add_theme_color_override("font_color", Color.LIGHT_GREEN)
 
 
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if $DrawPile.visible:
@@ -283,4 +284,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			$DiscardPile.visible = false
 			get_viewport().set_input_as_handled()
 		else:
-			get_tree().quit()
+			toggle_pause()
+			get_viewport().set_input_as_handled()
+
+const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
+
+func toggle_pause() -> void:
+	if has_node("PauseMenu"):
+		return
+		
+	var pause_instance = PAUSE_MENU_SCENE.instantiate()
+	get_tree().root.add_child(pause_instance)
+	get_tree().paused = true

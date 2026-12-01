@@ -9,7 +9,10 @@ var player_relics: Array[String] = []
 
 func _ready() -> void:
 	for x in range(50):
-		benchmarks.append(25 * x * x + 175 * x + 50)
+		if x < 5:
+			benchmarks.append(25 * x * x + 200 * x + 50)
+		if x >= 5:
+			benchmarks.append(40 * x * x + 200 * x)
 	load_game()
 
 
@@ -216,18 +219,3 @@ func clear_save() -> void:
 		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
 	]
 	player_relics.clear()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if has_node("DrawPile"):
-			if $DrawPile.visible:
-				$DrawPile.visible = false
-				get_viewport().set_input_as_handled()
-			elif $DiscardPile.visible:
-				$DiscardPile.visible = false
-				get_viewport().set_input_as_handled()
-			else:
-				get_tree().quit()
-		else:
-			get_tree().quit()
