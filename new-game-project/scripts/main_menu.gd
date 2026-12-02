@@ -3,6 +3,7 @@ extends Control
 func _ready() -> void:
 	$VBoxContainer/StartButton.pressed.connect(_on_start_pressed)
 	$VBoxContainer/LoadButton.pressed.connect(_on_load_pressed)
+	$VBoxContainer/TutorialButton.pressed.connect(_on_tutorial_pressed)
 	$VBoxContainer/SettingsButton.pressed.connect(_on_settings_pressed)
 	$VBoxContainer/QuitButton.pressed.connect(_on_quit_pressed)
 	
@@ -11,10 +12,16 @@ func _ready() -> void:
 		$VBoxContainer/LoadButton.text = "Load Game (Brak zapisu)"
 
 func _on_start_pressed() -> void:
+	GameManager.is_tutorial = false
 	GameManager.clear_save()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
+func _on_tutorial_pressed() -> void:
+	GameManager.is_tutorial = true
+	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
 func _on_load_pressed() -> void:
+	GameManager.is_tutorial = false
 	if FileAccess.file_exists(GameManager.SAVE_PATH):
 		GameManager.load_game()
 		get_tree().change_scene_to_file("res://scenes/Main.tscn")

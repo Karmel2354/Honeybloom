@@ -6,13 +6,16 @@ var balance: int = 0
 var benchmarks: Array[int] = []
 var player_relics: Array[String] = []
 
+var is_tutorial: bool = false
+
 
 func _ready() -> void:
-	for x in range(50):
-		if x < 5:
-			benchmarks.append(25 * x * x + 200 * x + 50)
-		if x >= 5:
-			benchmarks.append(40 * x * x + 200 * x)
+	benchmarks.append(50)
+	benchmarks.append(350)
+	benchmarks.append(850)
+	for x in range(3, 50):
+		if x >= 3:
+			benchmarks.append(450 * x - 50)
 	load_game()
 
 

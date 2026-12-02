@@ -165,6 +165,20 @@ grow_vertical = 2
 theme_override_constants/separation = 120
 alignment = 1
 
+[node name="ScoreLabel" type="Label" parent="." unique_id=1994674077]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 100.0
+offset_right = 120.0
+offset_bottom = 324.0
+grow_horizontal = 2
+theme = SubResource("Theme_lhr70")
+theme_override_font_sizes/font_size = 80
+horizontal_alignment = 1
+
 [node name="BalanceLabel" type="Label" parent="." unique_id=849757607]
 layout_mode = 1
 anchors_preset = 5
@@ -335,3 +349,48 @@ theme = SubResource("Theme_bhunq")
 theme_override_font_sizes/font_size = 26
 text = "Exit
 "
+
+[node name="TutorialOverlay" type="Control" parent="." unique_id=1063281343]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="TutorialOverlay" unique_id=1036444503]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_rvslj")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ColorRect" type="ColorRect" parent="TutorialOverlay" unique_id=1973949440]
+material = SubResource("ShaderMaterial_bhunq")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InstructionLabel" type="Label" parent="TutorialOverlay" unique_id=1377703611]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 100.0
+offset_right = 500.0
+offset_bottom = 324.0
+grow_horizontal = 2
+theme = SubResource("Theme_lhr70")
+theme_override_font_sizes/font_size = 80
+horizontal_alignment = 1
