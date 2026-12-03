@@ -2,6 +2,7 @@ extends Control
 
 const CARD_SCENE = preload("res://scenes/Card.tscn")
 const RELIC_ICON_SCENE = preload("res://scenes/Relic.tscn")
+const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
 @export var master_sheets: Array[Texture2D]
 
@@ -18,6 +19,7 @@ var deck: Array = []
 var disc: Array = []
 var hand_count: int = 0
 var current_score: int = 0
+
 
 func setup_card_textures() -> void:
 	for card_data in GameManager.all_cards:
@@ -59,6 +61,7 @@ func _ready():
 	update_ui()
 	
 	start_level()
+
 
 func start_level() -> void:
 	disc.clear()
@@ -107,6 +110,7 @@ func draw():
 	if deck.is_empty():
 		$NextTurnButton.text = "End Round"
 
+
 func update_draw_pile_count():
 	$DrawButton/CardAmount.text = str(deck.size())
 
@@ -131,7 +135,6 @@ func refresh_relics_display() -> void:
 		var icon_node = RELIC_ICON_SCENE.instantiate()
 		container.add_child(icon_node)
 		
-		#var tex = load("res://assets/bees/" + bee_name + ".png")
 		var tex = load("res://assets/bees/bee.jpg")
 		icon_node.setup(relic_name, tex)
 
@@ -203,7 +206,7 @@ func select_card(card):
 		
 		card.reparent($PlayedCards)
 		hand_count -= 1
-		
+	
 	elif card.get_parent() == $PlayedCards:
 		card.reparent($Hand)
 		hand_count += 1
@@ -266,13 +269,13 @@ func update_ui() -> void:
 	$BenchmarkLabel.text = "Benchmark: " + str(current_benchmark)
 	$LevelLabel.text = "Level: " + str(GameManager.current_level)
 	$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"
+
 	var target_per_turn = (current_benchmark / 5) / ((GameManager.player_deck.size()) / 5)
 	
 	if current_score < target_per_turn:
 		$BalanceLabel.add_theme_color_override("font_color", Color.INDIAN_RED)
 	else:
 		$BalanceLabel.add_theme_color_override("font_color", Color.LIGHT_GREEN)
-
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -287,12 +290,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_pause()
 			get_viewport().set_input_as_handled()
 
-const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
 func toggle_pause() -> void:
-	if has_node("PauseMenu"):
+	if get_tree().root.has_node("PauseMenu"):
 		return
 		
 	var pause_instance = PAUSE_MENU_SCENE.instantiate()
+	pause_instance.name = "PauseMenu"
 	get_tree().root.add_child(pause_instance)
 	get_tree().paused = true

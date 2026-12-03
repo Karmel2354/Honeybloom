@@ -3,6 +3,7 @@ extends Control
 func _ready() -> void:
 	$VBoxContainer/StartButton.pressed.connect(_on_start_pressed)
 	$VBoxContainer/LoadButton.pressed.connect(_on_load_pressed)
+	$VBoxContainer/TutorialButton.pressed.connect(_on_tutorial_pressed)
 	$VBoxContainer/SettingsButton.pressed.connect(_on_settings_pressed)
 	$VBoxContainer/QuitButton.pressed.connect(_on_quit_pressed)
 	
@@ -13,6 +14,9 @@ func _ready() -> void:
 func _on_start_pressed() -> void:
 	GameManager.clear_save()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
+func _on_tutorial_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/Tutorial.tscn")
 
 func _on_load_pressed() -> void:
 	if FileAccess.file_exists(GameManager.SAVE_PATH):

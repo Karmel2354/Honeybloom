@@ -9,6 +9,10 @@
 shader = ExtResource("3_l72w3")
 shader_parameter/blur_amount = 0.90000004275
 
+[sub_resource type="Theme" id="Theme_l72w3"]
+default_font = ExtResource("2_2wh52")
+Label/constants/outline_size = 20
+
 [sub_resource type="Theme" id="Theme_ow34m"]
 Button/fonts/font = ExtResource("2_2wh52")
 
@@ -44,6 +48,21 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="TitleLabel" type="Label" parent="." unique_id=494780037]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -377.0
+offset_top = 50.0
+offset_right = 377.0
+offset_bottom = 260.0
+grow_horizontal = 2
+theme = SubResource("Theme_l72w3")
+theme_override_font_sizes/font_size = 144
+text = "HoneyBloom"
+horizontal_alignment = 1
+
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1727700114]
 layout_mode = 1
 anchors_preset = 8
@@ -52,12 +71,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -385.5
+offset_top = -200.0
 offset_right = 200.0
-offset_bottom = 385.5
+offset_bottom = 500.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 125
+theme_override_constants/separation = 50
 
 [node name="StartButton" type="Button" parent="VBoxContainer" unique_id=1842128857]
 layout_mode = 2
@@ -70,6 +89,12 @@ layout_mode = 2
 theme = SubResource("Theme_ow34m")
 theme_override_font_sizes/font_size = 52
 text = "Load Game"
+
+[node name="TutorialButton" type="Button" parent="VBoxContainer" unique_id=2068041136]
+layout_mode = 2
+theme = SubResource("Theme_ow34m")
+theme_override_font_sizes/font_size = 52
+text = "Tutorial"
 
 [node name="SettingsButton" type="Button" parent="VBoxContainer" unique_id=1910665541]
 layout_mode = 2
