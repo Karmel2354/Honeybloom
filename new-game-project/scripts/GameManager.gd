@@ -6,8 +6,6 @@ var balance: int = 0
 var benchmarks: Array[int] = []
 var player_relics: Array[String] = []
 
-var is_tutorial: bool = false
-
 
 func _ready() -> void:
 	benchmarks.append(50)

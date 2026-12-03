@@ -20,9 +20,6 @@ var disc: Array = []
 var hand_count: int = 0
 var current_score: int = 0
 
-# tutorial
-enum TutPhase { OFF, DRAWING, PLAY_FIRST, PLAY_SECOND, SCORING, FINISHED }
-var current_tut_phase: TutPhase = TutPhase.OFF
 
 func setup_card_textures() -> void:
 	for card_data in GameManager.all_cards:
@@ -51,12 +48,6 @@ func _ready():
 	setup_card_textures()
 	setup_player_deck()
 	refresh_relics_display()
-	
-	# tutorial
-	if GameManager.is_tutorial:
-		setup_tutorial_ui()
-	else:
-		$TutorialOverlay.visible = false
 
 	$DrawButton.pressed.connect(toggle_draw_view)
 	$DiscardButton.pressed.connect(toggle_discard_view)
@@ -70,23 +61,6 @@ func _ready():
 	update_ui()
 	
 	start_level()
-
-# tutorial
-func setup_tutorial_ui() -> void:
-	current_tut_phase = TutPhase.DRAWING
-	$TutorialOverlay.visible = true
-	$TutorialOverlay/InstructionLabel.text = "Witaj! Dobieramy 5 kart z talii..."
-	
-	# Ukrywamy wszystko, co na start nie jest potrzebne
-	if has_node("ScoreLabel"): $ScoreLabel.visible = false
-	$BalanceLabel.visible = false
-	$BenchmarkLabel.visible = false
-	$LevelLabel.visible = false
-	$RoundLabel.visible = false
-	$NextTurnButton.visible = false
-	$RelicContainer.visible = false
-	$DrawButton.visible = false
-	$DiscardButton.visible = false
 
 
 func start_level() -> void:
@@ -135,11 +109,7 @@ func draw():
 	
 	if deck.is_empty():
 		$NextTurnButton.text = "End Round"
-	
-	# tutorial - po dobraniu 5 kart prosimy o zagranie pierwszej
-	if GameManager.is_tutorial and current_tut_phase == TutPhase.DRAWING:
-		current_tut_phase = TutPhase.PLAY_FIRST
-		$TutorialOverlay/InstructionLabel.text = "Krok 1: Kliknij pierwszą kartę na ręce, aby zagrać ją na pole."
+
 
 func update_draw_pile_count():
 	$DrawButton/CardAmount.text = str(deck.size())
@@ -195,34 +165,6 @@ func refresh_discard_pile_display():
 		card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func next_turn():
-	# Obsługa zakończenia tury w samouczku
-	if GameManager.is_tutorial:
-		if current_tut_phase == TutPhase.SCORING:
-			GameManager.balance += current_score
-			current_score = 0
-			update_ui()
-			
-			# Odkrywamy resztę interfejsu
-			$BalanceLabel.visible = true
-			$BenchmarkLabel.visible = true
-			$LevelLabel.visible = true
-			$RoundLabel.visible = true
-			$RelicContainer.visible = true
-			$DrawButton.visible = true
-			$DiscardButton.visible = true
-			
-			current_tut_phase = TutPhase.FINISHED
-			$TutorialOverlay/InstructionLabel.text = "Punkty dodane do Nektaru! Znasz już podstawy. Kliknij przycisk ponownie, aby wrócić do menu."
-			$NextTurnButton.text = "Back to Menu"
-			return
-			
-		elif current_tut_phase == TutPhase.FINISHED:
-			GameManager.is_tutorial = false
-			GameManager.balance = 0 # Resetujemy testowy wynik przed prawdziwą grą
-			get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
-			return
-
-	# Normalny przebieg tury
 	GameManager.balance += current_score
 	
 	for child in $Hand.get_children():
@@ -264,24 +206,8 @@ func select_card(card):
 		
 		card.reparent($PlayedCards)
 		hand_count -= 1
-		
-		# Obsługa kroków samouczka przy wykładaniu karty
-		if GameManager.is_tutorial:
-			if current_tut_phase == TutPhase.PLAY_FIRST:
-				current_tut_phase = TutPhase.PLAY_SECOND
-				if has_node("ScoreLabel"): $ScoreLabel.visible = true
-				$TutorialOverlay/InstructionLabel.text = "Krok 2: Zobacz swój aktualny wynik! Teraz zagraj drugą kartę, żeby zobaczyć jak kolory się sumują i mnożą."
-				
-			elif current_tut_phase == TutPhase.PLAY_SECOND:
-				current_tut_phase = TutPhase.SCORING
-				$NextTurnButton.visible = true
-				$TutorialOverlay/InstructionLabel.text = "Świetnie! Teraz kliknij 'Next Turn', aby zatwierdzić turę i zamienić wynik na Nektar."
-				
+	
 	elif card.get_parent() == $PlayedCards:
-		# W samouczku blokujemy cofanie kart, żeby gracz nie zepsuł kolejności kroków
-		if GameManager.is_tutorial:
-			return
-			
 		card.reparent($Hand)
 		hand_count += 1
 		
@@ -343,9 +269,7 @@ func update_ui() -> void:
 	$BenchmarkLabel.text = "Benchmark: " + str(current_benchmark)
 	$LevelLabel.text = "Level: " + str(GameManager.current_level)
 	$RoundLabel.text = "Round: " + str(GameManager.current_round) + "/5"
-	if has_node("ScoreLabel"):
-		$ScoreLabel.text = "Score: " + str(current_score)
-		
+
 	var target_per_turn = (current_benchmark / 5) / ((GameManager.player_deck.size()) / 5)
 	
 	if current_score < target_per_turn:

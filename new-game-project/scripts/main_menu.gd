@@ -12,16 +12,13 @@ func _ready() -> void:
 		$VBoxContainer/LoadButton.text = "Load Game (Brak zapisu)"
 
 func _on_start_pressed() -> void:
-	GameManager.is_tutorial = false
 	GameManager.clear_save()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _on_tutorial_pressed() -> void:
-	GameManager.is_tutorial = true
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+	get_tree().change_scene_to_file("res://scenes/Tutorial.tscn")
 
 func _on_load_pressed() -> void:
-	GameManager.is_tutorial = false
 	if FileAccess.file_exists(GameManager.SAVE_PATH):
 		GameManager.load_game()
 		get_tree().change_scene_to_file("res://scenes/Main.tscn")
