@@ -27,6 +27,14 @@ Label/constants/outline_size = 10
 [sub_resource type="Theme" id="Theme_bhunq"]
 Button/fonts/font = ExtResource("11_wp0k4")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpbbi"]
+bg_color = Color(0, 0, 0, 0.5294118)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m0qts"]
+bg_color = Color(0, 0, 0, 0.5294118)
+corner_detail = 1
+
 [sub_resource type="Theme" id="Theme_wp0k4"]
 default_font = ExtResource("11_wp0k4")
 Label/constants/outline_size = 10
@@ -261,6 +269,7 @@ anchor_bottom = 1.0
 offset_right = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fpbbi")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DrawPile" unique_id=1069417691]
 layout_mode = 1
@@ -306,6 +315,7 @@ anchor_bottom = 1.0
 offset_right = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m0qts")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DiscardPile" unique_id=15490483]
 layout_mode = 1

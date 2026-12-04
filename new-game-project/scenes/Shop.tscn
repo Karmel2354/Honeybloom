@@ -29,6 +29,10 @@ region = Rect2(0, 0, 700, 825)
 default_font = ExtResource("4_fpbbi")
 Label/constants/outline_size = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yltc6"]
+bg_color = Color(0, 0, 0, 0.5294118)
+corner_detail = 1
+
 [sub_resource type="Theme" id="Theme_yltc6"]
 Button/fonts/font = ExtResource("4_fpbbi")
 
@@ -175,6 +179,7 @@ anchor_bottom = 1.0
 offset_right = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_yltc6")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DeckPile" unique_id=2061244118]
 layout_mode = 1
