@@ -27,6 +27,18 @@ Label/constants/outline_size = 10
 [sub_resource type="Theme" id="Theme_bhunq"]
 Button/fonts/font = ExtResource("11_wp0k4")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpbbi"]
+bg_color = Color(0, 0, 0, 0.5294118)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m0qts"]
+bg_color = Color(0, 0, 0, 0.5294118)
+corner_detail = 1
+
+[sub_resource type="Theme" id="Theme_wp0k4"]
+default_font = ExtResource("11_wp0k4")
+Label/constants/outline_size = 10
+
 [node name="Main" type="Control" unique_id=1582818605]
 layout_mode = 3
 anchors_preset = 15
@@ -249,6 +261,7 @@ theme_override_constants/v_separation = 6
 columns = 5
 
 [node name="DrawPile" type="Panel" parent="." unique_id=151794841]
+z_index = 5
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -256,6 +269,7 @@ anchor_bottom = 1.0
 offset_right = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fpbbi")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DrawPile" unique_id=1069417691]
 layout_mode = 1
@@ -293,6 +307,7 @@ text = "Exit
 "
 
 [node name="DiscardPile" type="Panel" parent="." unique_id=1281560996]
+z_index = 5
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -300,6 +315,7 @@ anchor_bottom = 1.0
 offset_right = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m0qts")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DiscardPile" unique_id=15490483]
 layout_mode = 1
@@ -335,3 +351,23 @@ theme = SubResource("Theme_bhunq")
 theme_override_font_sizes/font_size = 26
 text = "Exit
 "
+
+[node name="TooltipLabel" type="Label" parent="." unique_id=1693579827]
+visible = false
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -700.0
+offset_top = -274.0
+offset_right = 700.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = SubResource("Theme_wp0k4")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 3

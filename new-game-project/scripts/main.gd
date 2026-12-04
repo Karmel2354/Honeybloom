@@ -137,6 +137,10 @@ func refresh_relics_display() -> void:
 		
 		var tex = load("res://assets/bees/bee.jpg")
 		icon_node.setup(relic_name, tex)
+		
+		if GameManager.ALL_BEES.has(relic_name):
+			var bee_data = GameManager.ALL_BEES[relic_name]
+			icon_node.tooltip_text = bee_data["name"] + "\n" + bee_data["desc"]
 
 func refresh_draw_pile_display():
 	var container = $DrawPile/ScrollContainer/DrawPile2 if has_node("DrawPile/ScrollContainer/DrawPile2") else $DrawPile

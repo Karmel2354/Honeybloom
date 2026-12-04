@@ -20,19 +20,31 @@ func _on_menu_pressed() -> void:
 
 func _on_restart_pressed() -> void:
 	get_tree().paused = false
-	GameManager.balance = 0
-	GameManager.current_level = 1
-	GameManager.current_round = 1
-	GameManager.player_deck = [
-		"rs1", "bs1", "ys1", "ws1", "ybs1",
-		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
-	]
-	GameManager.player_relics.clear()
-	queue_free()
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+	
+	var current_scene_path = get_tree().current_scene.scene_file_path
+	
+	if "Tutorial" in current_scene_path:
+		queue_free()
+		get_tree().reload_current_scene()
+	else:
+		GameManager.balance = 0
+		GameManager.current_level = 1
+		GameManager.current_round = 1
+		GameManager.player_deck = [
+			"rs1", "bs1", "ys1", "ws1", "ybs1",
+			"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
+		]
+		GameManager.player_relics.clear()
+		queue_free()
+		get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		resume_game()
+		get_viewport().set_input_as_handled()
 
 func resume_game() -> void:
 	get_tree().paused = false
