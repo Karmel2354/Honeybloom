@@ -1,13 +1,14 @@
 extends TextureRect
 
-func setup(relic_name: String, new_texture: Texture2D) -> void:
-	self.texture = new_texture
-	match relic_name:
-		"tax_shield":
-			tooltip_text = "Podatkowa Tarcza: Koszt benchmarku -10%"
-		"lucky_draw":
-			tooltip_text = "Szczęśliwa Ręka: Limit kart na ręce +1"
-		"golden_coin":
-			tooltip_text = "Złota Moneta: +50 złota na starcie poziomu"
-		_:
-			tooltip_text = relic_name
+var relic_id: String = ""
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+func setup(id: String, tex: Texture2D) -> void:
+	relic_id = id
+	texture = tex
+	
+	if GameManager.ALL_BEES.has(relic_id):
+		var data = GameManager.ALL_BEES[relic_id]
+		tooltip_text = data.get("name", relic_id) + "\n" + data.get("desc", "")

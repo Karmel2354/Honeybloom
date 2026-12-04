@@ -1,6 +1,8 @@
 extends Control
 
 const CARD_SCENE = preload("res://scenes/Card.tscn")
+const RELIC_ICON_SCENE = preload("res://scenes/Relic.tscn")
+const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
 var shop_offers: Array = []
 var selected_card_data: Dictionary = {}
@@ -20,7 +22,11 @@ func _ready() -> void:
 	if has_node("NextLevelButton"):
 		$NextLevelButton.pressed.connect(_on_next_level_pressed)
 	
-	$DeckPile/CloseButton.pressed.connect(func(): $DeckPile.visible = false)
+	$DeckPile/CloseButton.pressed.connect(func():
+		$DeckPile.visible = false
+		set_relics_interactive(true)
+	)
+	refresh_relics_display()
 
 
 func update_ui() -> void:
@@ -150,8 +156,11 @@ func handle_card_click(card_data: Dictionary, card_ui_node: Control) -> void:
 
 func toggle_player_deck_view() -> void:
 	if has_node("DeckPile"):
-		$DeckPile.visible = not $DeckPile.visible
-		if $DeckPile.visible:
+		var is_visible = not $DeckPile.visible
+		$DeckPile.visible = is_visible
+		set_relics_interactive(not is_visible)
+		
+		if is_visible:
 			refresh_player_deck_display()
 
 func refresh_player_deck_display() -> void:
@@ -173,6 +182,34 @@ func refresh_player_deck_display() -> void:
 				card_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				break
 
+func refresh_relics_display() -> void:
+	if not has_node("RelicContainer"):
+		return
+		
+	var container = $RelicContainer
+	
+	for child in container.get_children():
+		child.queue_free()
+		
+	for relic_name in GameManager.player_relics:
+		var icon_node = RELIC_ICON_SCENE.instantiate()
+		container.add_child(icon_node)
+		
+		var tex = load("res://assets/bees/bee.jpg")
+		icon_node.setup(relic_name, tex)
+		
+		if GameManager.ALL_BEES.has(relic_name):
+			var bee_data = GameManager.ALL_BEES[relic_name]
+			icon_node.tooltip_text = bee_data["name"] + "\n" + bee_data["desc"]
+
+func set_relics_interactive(is_active: bool) -> void:
+	if not has_node("RelicContainer"):
+		return
+		
+	var filter_mode = Control.MOUSE_FILTER_STOP if is_active else Control.MOUSE_FILTER_IGNORE
+	for relic in $RelicContainer.get_children():
+		relic.mouse_filter = filter_mode
+
 func _on_next_level_pressed() -> void:
 	GameManager.current_level += 1
 	if GameManager.current_round == 1 and GameManager.has_relic("bee_golden_coin"):
@@ -185,8 +222,20 @@ func _on_next_level_pressed() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if has_node("DeckPile") and $DeckPile.visible:
+		if $DeckPile.visible:
 			$DeckPile.visible = false
+			set_relics_interactive(true)
 			get_viewport().set_input_as_handled()
 		else:
-			get_tree().quit()
+			toggle_pause()
+			get_viewport().set_input_as_handled()
+
+
+func toggle_pause() -> void:
+	if get_tree().root.has_node("PauseMenu"):
+		return
+		
+	var pause_instance = PAUSE_MENU_SCENE.instantiate()
+	pause_instance.name = "PauseMenu"
+	get_tree().root.add_child(pause_instance)
+	get_tree().paused = true
