@@ -61,14 +61,17 @@ func generate_shop_stock() -> void:
 	pool_2.shuffle()
 	pool_3.shuffle()
 	
-	for i in range(min(2, pool_3.size())):
-		shop_offers.append(pool_3[i])
+	for card in pool_3:
+		if shop_offers.size() < 2 and card not in shop_offers:
+			shop_offers.append(card)
 		
-	for i in range(min(3, pool_2.size())):
-		shop_offers.append(pool_2[i])
+	for card in pool_2:
+		if shop_offers.size() < 2 + 3 and card not in shop_offers:
+			shop_offers.append(card)
 		
-	for i in range(min(5, pool_1.size())):
-		shop_offers.append(pool_1[i])
+	for card in pool_1:
+		if shop_offers.size() < 2 + 3 + 5 and card not in shop_offers:
+			shop_offers.append(card)
 	
 	display_shop_offers()
 
