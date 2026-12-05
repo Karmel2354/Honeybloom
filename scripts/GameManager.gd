@@ -228,7 +228,7 @@ func load_game() -> void:
 		if parse_result == OK:
 			var save_data = json.get_data()
 			if typeof(save_data) == TYPE_DICTIONARY:
-				balance = int(save_data.get("nectar", balance))
+				balance = int(save_data.get("balance", balance))
 				current_level = int(save_data.get("current_level", current_level))
 				current_round = int(save_data.get("current_round", current_round))
 				current_scene_state = save_data.get("current_scene_state", "main")
@@ -253,6 +253,8 @@ func clear_save() -> void:
 	balance = 0
 	current_level = 1
 	current_round = 1
+	current_scene_state = "main"
+	saved_shop_offers = []
 	player_deck = [
 		"rs1", "bs1", "ys1", "ws1", "ybs1",
 		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"

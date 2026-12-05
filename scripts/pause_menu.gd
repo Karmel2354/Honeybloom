@@ -27,14 +27,7 @@ func _on_restart_pressed() -> void:
 		queue_free()
 		get_tree().reload_current_scene()
 	else:
-		GameManager.balance = 0
-		GameManager.current_level = 1
-		GameManager.current_round = 1
-		GameManager.player_deck = [
-			"rs1", "bs1", "ys1", "ws1", "ybs1",
-			"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
-		]
-		GameManager.player_relics.clear()
+		GameManager.clear_save()
 		queue_free()
 		get_tree().change_scene_to_file("res://scenes/Main.tscn")
 

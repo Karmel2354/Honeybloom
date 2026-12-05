@@ -23,8 +23,6 @@ func _on_load_pressed() -> void:
 		GameManager.load_game()
 		
 		match GameManager.current_scene_state:
-			"summary":
-				get_tree().change_scene_to_file("res://scenes/LevelSummary.tscn")
 			"shop":
 				get_tree().change_scene_to_file("res://scenes/Shop.tscn")
 			_:

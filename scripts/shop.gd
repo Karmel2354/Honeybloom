@@ -38,7 +38,7 @@ func update_ui() -> void:
 func generate_shop_stock() -> void:
 	shop_offers.clear()
 	
-	# prewencja na wyjscie z gry i resetowanie ofert w sklepie
+	# preventing save scumming to reset shop offfers
 	if not GameManager.saved_shop_offers.is_empty():
 		for saved_name in GameManager.saved_shop_offers:
 			for card_data in GameManager.all_cards:
@@ -220,11 +220,11 @@ func set_relics_interactive(is_active: bool) -> void:
 func _on_next_level_pressed() -> void:
 	GameManager.current_level += 1
 	if GameManager.current_round == 1 and GameManager.has_relic("bee_golden_coin"):
-		GameManager.balance += 50
+		GameManager.balance += 75
 	
 	# save
+	GameManager.current_scene_state = "main"
 	GameManager.save_game()
-	
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
