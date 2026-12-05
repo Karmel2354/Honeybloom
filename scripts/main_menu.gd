@@ -21,7 +21,12 @@ func _on_tutorial_pressed() -> void:
 func _on_load_pressed() -> void:
 	if FileAccess.file_exists(GameManager.SAVE_PATH):
 		GameManager.load_game()
-		get_tree().change_scene_to_file("res://scenes/Main.tscn")
+		
+		match GameManager.current_scene_state:
+			"shop":
+				get_tree().change_scene_to_file("res://scenes/Shop.tscn")
+			_:
+				get_tree().change_scene_to_file("res://scenes/Main.tscn")
 	else:
 		print("Brak pliku zapisu!")
 
