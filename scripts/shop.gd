@@ -11,9 +11,7 @@ var selected_card_ui: Control = null
 func _ready() -> void:
 	update_ui()
 	generate_shop_stock()
-	
-	give_random_bee()
-	
+		
 	if has_node("DeckButton"):
 		$DeckButton.pressed.connect(toggle_player_deck_view)
 	if has_node("DeckPile"):
@@ -40,6 +38,16 @@ func update_ui() -> void:
 func generate_shop_stock() -> void:
 	shop_offers.clear()
 	
+	# prewencja na wyjscie z gry i resetowanie ofert w sklepie
+	if not GameManager.saved_shop_offers.is_empty():
+		for saved_name in GameManager.saved_shop_offers:
+			for card_data in GameManager.all_cards:
+				if card_data["name"] == saved_name:
+					shop_offers.append(card_data)
+					break
+		display_shop_offers()
+		return
+	
 	var pool_1: Array = []
 	var pool_2: Array = []
 	var pool_3: Array = []
@@ -61,6 +69,7 @@ func generate_shop_stock() -> void:
 	pool_2.shuffle()
 	pool_3.shuffle()
 	
+	# look for repeating cards
 	for card in pool_3:
 		if shop_offers.size() < 2 and card not in shop_offers:
 			shop_offers.append(card)
@@ -73,18 +82,13 @@ func generate_shop_stock() -> void:
 		if shop_offers.size() < 2 + 3 + 5 and card not in shop_offers:
 			shop_offers.append(card)
 	
-	display_shop_offers()
-
-
-func give_random_bee() -> void:
-	var won_bee = GameManager.get_random_unlocked_bee()
+	GameManager.saved_shop_offers.clear()
+	for card_data in shop_offers:
+		GameManager.saved_shop_offers.append(card_data["name"])
 	
-	if won_bee != "":
-		GameManager.player_relics.append(won_bee)
-		GameManager.save_game()
-		print("Zdobyto nową pszczołę: " + GameManager.ALL_BEES[won_bee]["name"])
-	else:
-		print("Gracz ma już odblokowane wszystkie pszczoły!")
+	GameManager.current_scene_state = "shop"
+	GameManager.save_game()
+	display_shop_offers()
 
 
 func get_card_cost(card_name: String) -> int:

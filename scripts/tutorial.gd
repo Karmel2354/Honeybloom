@@ -3,13 +3,6 @@ extends Control
 const CARD_SCENE = preload("res://scenes/Card.tscn")
 const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
-@export var master_sheets: Array[Texture2D]
-
-const CARD_WIDTH = 696
-const CARD_HEIGHT = 822
-const SPACING_X = 6.7
-const SPACING_Y = 5.6
-
 var turn1_card_names = ["bs1", "ys1", "wrs1", "ybs1", "ywrs1"]
 var turn2_card_names = ["rs1", "brs1", "ws1", "wrbs1", "wys1"]
 
@@ -31,9 +24,7 @@ enum Step {
 
 var current_step: Step = Step.DRAW_T1
 
-func _ready() -> void:
-	setup_card_textures()
-	
+func _ready() -> void:	
 	if has_node("NextTurnButton"):
 		$NextTurnButton.visible = false
 		$NextTurnButton.pressed.connect(_on_next_turn_pressed)
@@ -41,20 +32,6 @@ func _ready() -> void:
 	update_score()
 	start_turn_1()
 
-func setup_card_textures() -> void:
-	for card_data in GameManager.all_cards:
-		var sheet_index = card_data.get("sheet", 0)
-		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
-			continue
-		
-		var atlas_tex = AtlasTexture.new()
-		atlas_tex.atlas = master_sheets[sheet_index]
-		
-		var x_pos = card_data["col"] * (CARD_WIDTH + SPACING_X)
-		var y_pos = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
-		
-		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
-		card_data["texture"] = atlas_tex
 
 func spawn_hand(card_names: Array) -> void:
 	for child in $Hand.get_children():

@@ -5,6 +5,8 @@ var current_round: int = 1
 var balance: int = 0
 var benchmarks: Array[int] = []
 var player_relics: Array[String] = []
+var current_scene_state: String = "main"
+var saved_shop_offers: Array = []
 
 
 func _ready() -> void:
@@ -14,8 +16,39 @@ func _ready() -> void:
 	for x in range(3, 50):
 		if x >= 3:
 			benchmarks.append(450 * x - 50)
+	
+	setup_card_textures()
 	load_game()
 
+@export var master_sheets: Array[Texture2D] = [
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch1.png"),
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch2.png"),
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch3.png"),
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch4.png"),
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch5.png"),
+	preload("res://assets/cards/colourdeckbuilder_cardart-batch6.png")
+]
+
+
+const CARD_WIDTH = 696
+const CARD_HEIGHT = 822
+const SPACING_X = 6.7
+const SPACING_Y = 5.6
+
+func setup_card_textures() -> void:
+	for card_data in GameManager.all_cards:
+		var sheet_index = card_data.get("sheet", 0)
+		if sheet_index >= master_sheets.size() or master_sheets[sheet_index] == null:
+			continue
+		
+		var atlas_tex = AtlasTexture.new()
+		atlas_tex.atlas = master_sheets[sheet_index]
+		
+		var x_pos = card_data["col"] * (CARD_WIDTH + SPACING_X)
+		var y_pos = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
+		
+		atlas_tex.region = Rect2(x_pos, y_pos, CARD_WIDTH, CARD_HEIGHT)
+		card_data["texture"] = atlas_tex
 
 func get_benchmark_cost(level: int) -> int:
 	var index = level - 1
@@ -165,12 +198,15 @@ var player_deck: Array[String] = [
 const SAVE_PATH = "user://savegame.json"
 
 func save_game() -> void:
+	# wszystko co jest zapisywane
 	var save_dict = {
-		"nectar": balance,
+		"balance": balance,
 		"current_level": current_level,
 		"current_round": current_round,
 		"player_deck": player_deck,
-		"player_relics": player_relics
+		"player_relics": player_relics,
+		"current_scene_state": current_scene_state,
+		"saved_shop_offers": saved_shop_offers
 	}
 	
 	var json_string = JSON.stringify(save_dict)
@@ -195,6 +231,8 @@ func load_game() -> void:
 				balance = int(save_data.get("nectar", balance))
 				current_level = int(save_data.get("current_level", current_level))
 				current_round = int(save_data.get("current_round", current_round))
+				current_scene_state = save_data.get("current_scene_state", "main")
+				saved_shop_offers = save_data.get("saved_shop_offers", [])
 				
 				if save_data.has("player_deck") and typeof(save_data["player_deck"]) == TYPE_ARRAY:
 					player_deck.clear()

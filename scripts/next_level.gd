@@ -13,6 +13,18 @@ func _ready() -> void:
 		return
 	
 	$NextLevelButton.pressed.connect(_on_next_level_pressed)
+	give_random_bee()
+	GameManager.save_game()
+
+func give_random_bee() -> void:
+	var won_bee = GameManager.get_random_unlocked_bee()
+	
+	if won_bee != "":
+		GameManager.player_relics.append(won_bee)
+		print("Zdobyto nową pszczołę: " + GameManager.ALL_BEES[won_bee]["name"])
+		GameManager.save_game()
+	else:
+		print("Gracz ma już odblokowane wszystkie pszczoły!")
 
 func _on_next_level_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/Shop.tscn")
