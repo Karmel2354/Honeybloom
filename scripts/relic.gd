@@ -5,10 +5,9 @@ var relic_id: String = ""
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-func setup(id: String, tex: Texture2D) -> void:
+func setup_from_id(id: String) -> void:
 	relic_id = id
-	texture = tex
-	
-	if GameManager.ALL_BEES.has(relic_id):
-		var data = GameManager.ALL_BEES[relic_id]
-		tooltip_text = data.get("name", relic_id) + "\n" + data.get("desc", "")
+	var bee: BeeData = GameManager.get_bee(id)
+	if bee:
+		texture = bee.icon
+		tooltip_text = bee.bee_name + "\n" + bee.description
