@@ -115,8 +115,8 @@ func refresh_relics_display() -> void:
 		var tex = load("res://assets/bees/bee.jpg")
 		icon_node.setup(relic_name, tex)
 		
-		if GameManager.ALL_BEES.has(relic_name):
-			var bee_data = GameManager.ALL_BEES[relic_name]
+		if GameManager.all_bees.has(relic_name):
+			var bee_data = GameManager.all_bees[relic_name]
 			icon_node.tooltip_text = bee_data["name"] + "\n" + bee_data["desc"]
 
 func refresh_draw_pile_display():
@@ -214,13 +214,7 @@ func update_score() -> void:
 		
 		for color_key in color_sums.keys():
 			if color_key in c_name:
-				var final_card_value = c_value
-				
-				if color_key == "r" and GameManager.has_relic("bee_red_flat"): final_card_value += 2
-				elif color_key == "b" and GameManager.has_relic("bee_blue_flat"): final_card_value += 2
-				elif color_key == "y" and GameManager.has_relic("bee_yellow_flat"): final_card_value += 2
-				elif color_key == "w" and GameManager.has_relic("bee_white_flat"): final_card_value += 2
-				
+				var final_card_value = c_value + GameManager.get_color_flat_bonus(color_key)
 				color_sums[color_key] += final_card_value
 				color_counts[color_key] += c_name.count(color_key)
 
@@ -229,18 +223,10 @@ func update_score() -> void:
 		var sum_val = color_sums[color_key]
 		var count_val = color_counts[color_key]
 		if count_val > 0:
-			var color_score = sum_val * count_val
-			
-			if color_key == "r" and GameManager.has_relic("bee_red_mult"): color_score *= 1.25
-			elif color_key == "b" and GameManager.has_relic("bee_blue_mult"): color_score *= 1.25
-			elif color_key == "y" and GameManager.has_relic("bee_yellow_mult"): color_score *= 1.25
-			elif color_key == "w" and GameManager.has_relic("bee_white_mult"): color_score *= 1.25
-			
+			var color_score = (sum_val * count_val) * GameManager.get_color_mult_bonus(color_key)
 			current_score += int(color_score)
 
-	if GameManager.has_relic("bee_global_mult"):
-		current_score = int(current_score * 1.1)
-
+	current_score = int(current_score * GameManager.get_global_mult_bonus())
 	update_ui()
 
 

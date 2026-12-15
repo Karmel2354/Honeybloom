@@ -21,7 +21,7 @@ func give_random_bee() -> void:
 	
 	if won_bee != "":
 		GameManager.player_relics.append(won_bee)
-		print("Zdobyto nową pszczołę: " + GameManager.ALL_BEES[won_bee]["name"])
+		print("Zdobyto nową pszczołę: " + GameManager.all_bees[won_bee]["bee_name"])
 		GameManager.save_game()
 	else:
 		print("Gracz ma już odblokowane wszystkie pszczoły!")

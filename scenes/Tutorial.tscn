@@ -2,14 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bqt80oo6ayb3a" path="res://scripts/tutorial.gd" id="1_ebau5"]
 [ext_resource type="Texture2D" uid="uid://c05kih8i4knb4" path="res://assets/background_edited.jpg" id="2_288ch"]
-[ext_resource type="Texture2D" uid="uid://cbinrla8bgqaj" path="res://assets/cards/colourdeckbuilder_cardart-batch1.png" id="2_twv1b"]
 [ext_resource type="Shader" uid="uid://c7dyv8jfy76kr" path="res://assets/blur.gdshader" id="3_twv1b"]
-[ext_resource type="Texture2D" uid="uid://ce1nkte6eypg2" path="res://assets/cards/colourdeckbuilder_cardart-batch2.png" id="3_y0w3d"]
-[ext_resource type="Texture2D" uid="uid://07ae8g3x77mj" path="res://assets/cards/colourdeckbuilder_cardart-batch3.png" id="4_hvqni"]
 [ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="4_y0w3d"]
-[ext_resource type="Texture2D" uid="uid://h7geq40q8cv7" path="res://assets/cards/colourdeckbuilder_cardart-batch4.png" id="5_1qfbs"]
-[ext_resource type="Texture2D" uid="uid://peqsprndb0m" path="res://assets/cards/colourdeckbuilder_cardart-batch5.png" id="6_hf6er"]
-[ext_resource type="Texture2D" uid="uid://celwqn2rrf5xa" path="res://assets/cards/colourdeckbuilder_cardart-batch6.png" id="7_calcg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u5f0c"]
 shader = ExtResource("3_twv1b")
@@ -34,7 +28,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ebau5")
-master_sheets = Array[Texture2D]([ExtResource("2_twv1b"), ExtResource("3_y0w3d"), ExtResource("4_hvqni"), ExtResource("5_1qfbs"), ExtResource("6_hf6er"), ExtResource("7_calcg")])
 
 [node name="Background" type="TextureRect" parent="." unique_id=28720527]
 layout_mode = 1

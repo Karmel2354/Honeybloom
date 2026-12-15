@@ -35,60 +35,101 @@ func update_ui() -> void:
 	if has_node("DeckButton/CardAmount"):
 		$DeckButton/CardAmount.text = str(GameManager.player_deck.size())
 
+
+func _is_card_already_offered(card_name: String) -> bool:
+	for existing in shop_offers:
+		if existing.get("name", "") == card_name:
+			return true
+	return false
+
+func _pick_from_pool(pool: Array, target_total: int) -> void:
+	for card in pool:
+		if shop_offers.size() >= target_total:
+			break
+		var c_name: String = card.get("name", "")
+		if c_name == "" or _is_card_already_offered(c_name):
+			continue
+		shop_offers.append(card)
+
 func generate_shop_stock() -> void:
 	shop_offers.clear()
-	
-	# preventing save scumming to reset shop offfers
+
 	if not GameManager.saved_shop_offers.is_empty():
-		for saved_name in GameManager.saved_shop_offers:
-			for card_data in GameManager.all_cards:
-				if card_data["name"] == saved_name:
-					shop_offers.append(card_data)
-					break
+		for entry in GameManager.saved_shop_offers:
+			var parts = str(entry).split(":", false, 1)
+			if parts.size() != 2:
+				continue
+			var kind = parts[0]
+			var item_id = parts[1]
+			if _is_offer_duplicate(kind, item_id):
+				continue
+			if kind == "card":
+				for card_data in GameManager.all_cards:
+					if card_data["name"] == item_id:
+						shop_offers.append({"kind": "card", "id": item_id, "cost": get_card_cost(item_id), "data": card_data})
+						break
+			elif kind == "bee":
+				var bee = GameManager.get_bee(item_id)
+				if bee and item_id not in GameManager.player_relics:
+					shop_offers.append({"kind": "bee", "id": item_id, "cost": bee.price, "data": bee})
 		display_shop_offers()
 		return
-	
+
 	var pool_1: Array = []
 	var pool_2: Array = []
 	var pool_3: Array = []
-	
 	for card in GameManager.all_cards:
 		var c_name = card["name"]
-		
 		if c_name in GameManager.player_deck:
 			continue
-			
-		if c_name.ends_with("1"):
-			pool_1.append(card)
-		elif c_name.ends_with("2"):
-			pool_2.append(card)
-		elif c_name.ends_with("3"):
-			pool_3.append(card)
-			
+		if c_name.ends_with("1"): pool_1.append(card)
+		elif c_name.ends_with("2"): pool_2.append(card)
+		elif c_name.ends_with("3"): pool_3.append(card)
+
 	pool_1.shuffle()
 	pool_2.shuffle()
 	pool_3.shuffle()
-	
-	# look for repeating cards
-	for card in pool_3:
-		if shop_offers.size() < 2 and card not in shop_offers:
-			shop_offers.append(card)
-		
-	for card in pool_2:
-		if shop_offers.size() < 2 + 3 and card not in shop_offers:
-			shop_offers.append(card)
-		
-	for card in pool_1:
-		if shop_offers.size() < 2 + 3 + 5 and card not in shop_offers:
-			shop_offers.append(card)
-	
-	GameManager.saved_shop_offers.clear()
-	for card_data in shop_offers:
-		GameManager.saved_shop_offers.append(card_data["name"])
-	
+
+	_append_card_pool(pool_3, 2)
+	_append_card_pool(pool_2, 5)
+	_append_card_pool(pool_1, 10)
+
+	var bee_pool: Array[BeeData] = []
+	for bee_id in GameManager.all_bees.keys():
+		if bee_id not in GameManager.player_relics:
+			bee_pool.append(GameManager.all_bees[bee_id])
+	bee_pool.shuffle()
+
+	var bee_limit = shop_offers.size() + 2
+	for bee in bee_pool:
+		if shop_offers.size() >= bee_limit:
+			break
+		if not _is_offer_duplicate("bee", bee.id):
+			shop_offers.append({"kind": "bee", "id": bee.id, "cost": bee.price, "data": bee})
+
+	_sync_saved_shop_offers()
 	GameManager.current_scene_state = "shop"
 	GameManager.save_game()
 	display_shop_offers()
+
+func _is_offer_duplicate(kind: String, item_id: String) -> bool:
+	for offer in shop_offers:
+		if offer["kind"] == kind and offer["id"] == item_id:
+			return true
+	return false
+
+func _append_card_pool(pool: Array, target_size: int) -> void:
+	for card in pool:
+		if shop_offers.size() >= target_size:
+			break
+		var c_name = card["name"]
+		if not _is_offer_duplicate("card", c_name):
+			shop_offers.append({"kind": "card", "id": c_name, "cost": get_card_cost(c_name), "data": card})
+
+func _sync_saved_shop_offers() -> void:
+	GameManager.saved_shop_offers.clear()
+	for offer in shop_offers:
+		GameManager.saved_shop_offers.append(offer["kind"] + ":" + offer["id"])
 
 
 func get_card_cost(card_name: String) -> int:
@@ -115,47 +156,53 @@ func display_shop_offers() -> void:
 		card_ui.set_card(card_data["name"], card_data["value"], card_data.get("texture", null), cost)
 		card_ui.set_meta("card_data", card_data)
 		
-		card_ui.card_selected.connect(func(clicked_card): handle_card_click(card_data, card_ui))
+		card_ui.card_selected.connect(func(clicked_card): handle_offer_click(card_data, card_ui))
 
-func handle_card_click(card_data: Dictionary, card_ui_node: Control) -> void:
-	if selected_card_ui != card_ui_node:
+func handle_offer_click(offer: Dictionary, ui_node: Control) -> void:
+	if selected_card_ui != ui_node:
 		if selected_card_ui and is_instance_valid(selected_card_ui):
 			selected_card_ui.set_highlighted(false)
 			
-		selected_card_data = card_data
-		selected_card_ui = card_ui_node
-		card_ui_node.set_highlighted(true)
+		selected_card_data = offer
+		selected_card_ui = ui_node
+		ui_node.set_highlighted(true)
 		
 		if has_node("Info"):
-			$Info.text = "Zaznaczono kartę. Kliknij ponownie, aby kupić."
+			$Info.text = "Zaznaczono ofertę. Kliknij ponownie, aby kupić."
 		return
 
-	var cost = get_card_cost(card_data["name"])
-	
+	var cost: int = offer["cost"]
 	if GameManager.balance >= cost:
 		GameManager.balance -= cost
-		GameManager.player_deck.append(card_data["name"])
 		
-		shop_offers.erase(card_data)
+		match offer["kind"]:
+			"card":
+				GameManager.player_deck.append(offer["id"])
+				refresh_player_deck_display()
+			"bee":
+				GameManager.player_relics.append(offer["id"])
+				refresh_relics_display()
+		
+		shop_offers.erase(offer)
+		_sync_saved_shop_offers()
+		GameManager.save_game()
 		
 		var placeholder = Control.new()
-		placeholder.custom_minimum_size = card_ui_node.custom_minimum_size
+		placeholder.custom_minimum_size = ui_node.custom_minimum_size
 		placeholder.set_meta("is_placeholder", true)
 		
-		var parent = card_ui_node.get_parent()
-		var idx = card_ui_node.get_index()
+		var parent = ui_node.get_parent()
+		var idx = ui_node.get_index()
 		parent.add_child(placeholder)
 		parent.move_child(placeholder, idx)
-		card_ui_node.queue_free()
+		ui_node.queue_free()
 		
 		selected_card_data = {}
 		selected_card_ui = null
-		
 		update_ui()
-		refresh_player_deck_display()
 		
 		if has_node("Info"):
-			$Info.text = "Kupiono kartę za $" + str(cost) + "!"
+			$Info.text = "Kupiono za $" + str(cost) + "!"
 	else:
 		if has_node("Info"):
 			$Info.text = "Za mało złota! (Potrzeba: $" + str(cost) + ")"
@@ -192,22 +239,16 @@ func refresh_player_deck_display() -> void:
 func refresh_relics_display() -> void:
 	if not has_node("RelicContainer"):
 		return
-		
+	
 	var container = $RelicContainer
 	
 	for child in container.get_children():
 		child.queue_free()
-		
-	for relic_name in GameManager.player_relics:
+	
+	for relic_id in GameManager.player_relics:
 		var icon_node = RELIC_ICON_SCENE.instantiate()
 		container.add_child(icon_node)
-		
-		var tex = load("res://assets/bees/bee.jpg")
-		icon_node.setup(relic_name, tex)
-		
-		if GameManager.ALL_BEES.has(relic_name):
-			var bee_data = GameManager.ALL_BEES[relic_name]
-			icon_node.tooltip_text = bee_data["name"] + "\n" + bee_data["desc"]
+		icon_node.setup_from_id(relic_id)
 
 func set_relics_interactive(is_active: bool) -> void:
 	if not has_node("RelicContainer"):
@@ -219,8 +260,7 @@ func set_relics_interactive(is_active: bool) -> void:
 
 func _on_next_level_pressed() -> void:
 	GameManager.current_level += 1
-	if GameManager.current_round == 1 and GameManager.has_relic("bee_golden_coin"):
-		GameManager.balance += 75
+	GameManager.balance += GameManager.get_round_start_gold_bonus()
 	
 	# save
 	GameManager.current_scene_state = "main"

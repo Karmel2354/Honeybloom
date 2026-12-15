@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://bl0o0ravra7d5"]
+
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://scripts/data/bee_data.gd" id="1_syogq"]
+[ext_resource type="Texture2D" uid="uid://d11fnibojifyf" path="res://assets/bees/bee3.jpg" id="1_v4jfw"]
+
+[resource]
+script = ExtResource("1_syogq")
+bee_name = "Red Worker Bee"
+description = "Increase the base value of each colour red appearing on a card by 2"
+icon = ExtResource("1_v4jfw")
+target_color = "r"
+value = 2.0
+metadata/_custom_type_script = "uid://8em83mgyb0qr"
