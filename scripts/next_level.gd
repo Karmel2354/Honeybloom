@@ -16,15 +16,24 @@ func _ready() -> void:
 	give_random_bee()
 	GameManager.save_game()
 
+
 func give_random_bee() -> void:
-	var won_bee = GameManager.get_random_unlocked_bee()
-	
-	if won_bee != "":
-		GameManager.player_relics.append(won_bee)
-		print("Zdobyto nową pszczołę: " + GameManager.all_bees[won_bee]["bee_name"])
-		GameManager.save_game()
-	else:
-		print("Gracz ma już odblokowane wszystkie pszczoły!")
+	var won_bee_id := GameManager.get_random_unlocked_bee()
+
+	if won_bee_id.is_empty():
+		print("Gracz ma już wszystkie pszczoły!")
+		return
+
+	var bee: BeeData = GameManager.get_bee(won_bee_id)
+
+	if bee == null:
+		return
+
+	GameManager.player_relics.append(won_bee_id)
+
+	print("Zdobyto nową pszczołę: " + bee.bee_name)
+	GameManager.save_game()
+
 
 func _on_next_level_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/Shop.tscn")
