@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cyksglaejo53f"]
+
+[ext_resource type="Script" uid="uid://uy1qqelb5ivf" path="res://data/cards/card_scripts/card_data.gd" id="1_plwn3"]
+
+[resource]
+script = ExtResource("1_plwn3")
+id = "bbw3"
+display_name = "bbw3"
+value = 4
+color_pattern = "bbw"
+shop_cost = 300
+sheet = 3
+row = 2

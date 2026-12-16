@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dmpmtshhq4q5m"]
+
+[ext_resource type="Script" uid="uid://uy1qqelb5ivf" path="res://data/cards/card_scripts/card_data.gd" id="1_b6a0e"]
+
+[resource]
+script = ExtResource("1_b6a0e")
+id = "ybs1"
+display_name = "ybs1"
+value = 4
+color_pattern = "yb"
+column = 4

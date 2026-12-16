@@ -54,31 +54,19 @@ func generate_shop_stock() -> void:
 		display_shop_offers()
 		return
 
-	var pool_1: Array[Dictionary] = []
-	var pool_2: Array[Dictionary] = []
-	var pool_3: Array[Dictionary] = []
+	var pool_1: Array[CardData] = []
+	var pool_2: Array[CardData] = []
+	var pool_3: Array[CardData] = []
 
-	var seen_ids: Dictionary = {}
-
-	for card_data in GameManager.all_cards:
-		var card_id: String = str(card_data.get("name", ""))
-
-		if card_id.is_empty():
+	for card_data in GameManager.card_database.get_all_cards():
+		if card_data.id in GameManager.player_deck:
 			continue
 
-		if seen_ids.has(card_id):
-			continue
-
-		seen_ids[card_id] = true
-
-		if card_id in GameManager.player_deck:
-			continue
-
-		if card_id.ends_with("1"):
+		if card_data.id.ends_with("1"):
 			pool_1.append(card_data)
-		elif card_id.ends_with("2"):
+		elif card_data.id.ends_with("2"):
 			pool_2.append(card_data)
-		elif card_id.ends_with("3"):
+		elif card_data.id.ends_with("3"):
 			pool_3.append(card_data)
 
 	pool_1.shuffle()
@@ -112,9 +100,9 @@ func _restore_saved_offers() -> void:
 			continue
 
 		if kind == "card":
-			var card_data := GameManager.get_card(item_id)
+			var card_data: CardData = GameManager.get_card(item_id)
 
-			if card_data.is_empty():
+			if card_data == null:
 				continue
 
 			if item_id in GameManager.player_deck:
@@ -123,7 +111,7 @@ func _restore_saved_offers() -> void:
 			shop_offers.append({
 				"kind": "card",
 				"id": item_id,
-				"cost": get_card_cost(item_id),
+				"cost": card_data.shop_cost,
 				"data": card_data
 			})
 
@@ -144,23 +132,18 @@ func _restore_saved_offers() -> void:
 			})
 
 
-func _append_card_pool(pool: Array[Dictionary], target_total: int) -> void:
+func _append_card_pool(pool: Array[CardData], target_total: int) -> void:
 	for card_data in pool:
 		if shop_offers.size() >= target_total:
 			break
 
-		var card_id: String = str(card_data.get("name", ""))
-
-		if card_id.is_empty():
-			continue
-
-		if _is_offer_duplicate("card", card_id):
+		if _is_offer_duplicate("card", card_data.id):
 			continue
 
 		shop_offers.append({
 			"kind": "card",
-			"id": card_id,
-			"cost": get_card_cost(card_id),
+			"id": card_data.id,
+			"cost": card_data.shop_cost,
 			"data": card_data
 		})
 
@@ -215,19 +198,6 @@ func _sync_saved_shop_offers() -> void:
 		)
 
 
-func get_card_cost(card_id: String) -> int:
-	if card_id.ends_with("1"):
-		return 200
-
-	if card_id.ends_with("2"):
-		return 250
-
-	if card_id.ends_with("3"):
-		return 300
-
-	return 200
-
-
 func display_shop_offers() -> void:
 	var container = $CardsOffered
 	_clear_offer_display(container)
@@ -241,11 +211,11 @@ func display_shop_offers() -> void:
 		var item_texture: Texture2D = null
 
 		if offer["kind"] == "card":
-			var card_data: Dictionary = offer["data"]
+			var card_data: CardData = offer["data"]
 
-			item_name = str(card_data["name"])
-			item_value = int(card_data["value"])
-			item_texture = card_data.get("texture")
+			item_name = card_data.display_name
+			item_value = card_data.value
+			item_texture = card_data.texture
 
 		elif offer["kind"] == "bee":
 			var bee: BeeData = offer["data"]
@@ -391,18 +361,18 @@ func refresh_player_deck_display() -> void:
 	_clear_preview_cards(container)
 
 	for card_id in GameManager.player_deck:
-		var card_data := GameManager.get_card(card_id)
+		var card_data: CardData = GameManager.get_card(card_id)
 
-		if card_data.is_empty():
+		if card_data == null:
 			continue
 
 		var preview = CARD_SCENE.instantiate()
 		container.add_child(preview)
 
 		preview.set_card(
-			card_data["name"],
-			card_data["value"],
-			card_data.get("texture")
+			card_data.display_name,
+			card_data.value,
+			card_data.texture
 		)
 
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
