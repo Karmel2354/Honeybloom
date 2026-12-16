@@ -1,4 +1,3 @@
-
 extends Control
 
 const CARD_SCENE = preload("res://scenes/Card.tscn")
@@ -9,9 +8,9 @@ const MAX_PLAYED_CARDS := 3
 const MAX_HAND_CARDS := 5
 const MAX_ROUNDS := 5
 
-var player_deck: Array[Dictionary] = []
-var deck: Array[Dictionary] = []
-var disc: Array[Dictionary] = []
+var player_deck: Array[CardData] = []
+var deck: Array[CardData] = []
+var disc: Array[CardData] = []
 var current_score: int = 0
 
 
@@ -28,13 +27,13 @@ func _setup_player_deck() -> void:
 	player_deck.clear()
 
 	for card_id in GameManager.player_deck:
-		var card_data = GameManager.get_card(card_id)
+		var card_data: CardData = GameManager.get_card(card_id)
 
-		if card_data.is_empty():
+		if card_data == null:
 			push_warning("Nie znaleziono karty: " + card_id)
 			continue
 
-		player_deck.append(card_data.duplicate())
+		player_deck.append(card_data)
 
 
 func _connect_signals() -> void:
@@ -78,15 +77,15 @@ func draw_cards() -> void:
 		if deck.is_empty():
 			break
 
-		var card_data: Dictionary = deck.pop_back()
+		var card_data: CardData = deck.pop_back()
 		var card = CARD_SCENE.instantiate()
 
 		$Hand.add_child(card)
 
 		card.set_card(
-			card_data["name"],
-			card_data["value"],
-			card_data.get("texture")
+			card_data.display_name,
+			card_data.value,
+			card_data.texture
 		)
 
 		card.set_meta("card_data", card_data)
@@ -148,11 +147,11 @@ func update_score() -> void:
 	}
 
 	for card in $PlayedCards.get_children():
-		var card_name: String = card.card_name.to_lower()
-		var card_value: int = card.card_value
+		var card_data: CardData = card.get_meta("card_data")
+		var card_value: int = card_data.value
 
 		for color_key in color_sums.keys():
-			var occurrences: int = card_name.count(color_key)
+			var occurrences: int = card_data.color_pattern.count(color_key)
 
 			if occurrences <= 0:
 				continue
@@ -294,9 +293,9 @@ func refresh_draw_pile_display() -> void:
 		container.add_child(preview)
 
 		preview.set_card(
-			card_data["name"],
-			card_data["value"],
-			card_data.get("texture")
+			card_data.display_name,
+			card_data.value,
+			card_data.texture
 		)
 
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -312,9 +311,9 @@ func refresh_discard_pile_display() -> void:
 		container.add_child(preview)
 
 		preview.set_card(
-			card_data["name"],
-			card_data["value"],
-			card_data.get("texture")
+			card_data.display_name,
+			card_data.value,
+			card_data.texture
 		)
 
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE

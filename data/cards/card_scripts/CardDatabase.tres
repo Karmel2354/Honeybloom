@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDatabase" format=3 uid="uid://d3w0nae4ojb8y"]
+
+[ext_resource type="Script" uid="uid://uy1qqelb5ivf" path="res://data/cards/card_scripts/card_data.gd" id="1_bpkjq"]
+[ext_resource type="Script" uid="uid://bore3sgv71aas" path="res://data/cards/card_scripts/card_database.gd" id="2_36mvb"]
+[ext_resource type="Texture2D" uid="uid://cbinrla8bgqaj" path="res://assets/cards/colourdeckbuilder_cardart-batch1.png" id="2_ffcpg"]
+[ext_resource type="Texture2D" uid="uid://ce1nkte6eypg2" path="res://assets/cards/colourdeckbuilder_cardart-batch2.png" id="3_gotou"]
+[ext_resource type="Texture2D" uid="uid://07ae8g3x77mj" path="res://assets/cards/colourdeckbuilder_cardart-batch3.png" id="4_klmjf"]
+[ext_resource type="Texture2D" uid="uid://h7geq40q8cv7" path="res://assets/cards/colourdeckbuilder_cardart-batch4.png" id="5_2qrub"]
+[ext_resource type="Texture2D" uid="uid://peqsprndb0m" path="res://assets/cards/colourdeckbuilder_cardart-batch5.png" id="6_xwkjt"]
+[ext_resource type="Texture2D" uid="uid://celwqn2rrf5xa" path="res://assets/cards/colourdeckbuilder_cardart-batch6.png" id="7_aqari"]
+
+[resource]
+script = ExtResource("2_36mvb")
+master_sheets = Array[Texture2D]([ExtResource("2_ffcpg"), ExtResource("3_gotou"), ExtResource("4_klmjf"), ExtResource("5_2qrub"), ExtResource("6_xwkjt"), ExtResource("7_aqari")])
+metadata/_custom_type_script = "uid://bore3sgv71aas"

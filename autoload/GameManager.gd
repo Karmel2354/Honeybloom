@@ -4,19 +4,7 @@ const SAVE_PATH := "user://savegame.json"
 const BEES_FOLDER := "res://data/bees/"
 const SAVE_VERSION := 1
 
-const CARD_WIDTH := 696
-const CARD_HEIGHT := 822
-const SPACING_X := 6.7
-const SPACING_Y := 5.6
-
-@export var master_sheets: Array[Texture2D] = [
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch1.png"),
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch2.png"),
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch3.png"),
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch4.png"),
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch5.png"),
-	preload("res://assets/cards/colourdeckbuilder_cardart-batch6.png")
-]
+const card_database: CardDatabase = preload("res://data/cards/CardDatabase.tres")
 
 var current_level: int = 1
 var current_round: int = 1
@@ -37,8 +25,8 @@ var player_deck: Array[String] = [
 
 
 func _ready() -> void:
+	card_database.initialize()
 	_setup_benchmarks()
-	_setup_card_textures()
 	load_all_bees()
 	load_game()
 
@@ -54,42 +42,8 @@ func _setup_benchmarks() -> void:
 		benchmarks.append(450 * x - 50)
 
 
-func setup_card_textures() -> void:
-	for card_data in all_cards:
-		var sheet_index: int = int(card_data.get("sheet", 0))
-
-		if sheet_index < 0 or sheet_index >= master_sheets.size():
-			continue
-
-		if master_sheets[sheet_index] == null:
-			continue
-
-		var atlas_texture := AtlasTexture.new()
-		atlas_texture.atlas = master_sheets[sheet_index]
-
-		var x_pos: float = card_data["col"] * (CARD_WIDTH + SPACING_X)
-		var y_pos: float = card_data["row"] * (CARD_HEIGHT + SPACING_Y)
-
-		atlas_texture.region = Rect2(
-			x_pos,
-			y_pos,
-			CARD_WIDTH,
-			CARD_HEIGHT
-		)
-
-		card_data["texture"] = atlas_texture
-
-
-func _setup_card_textures() -> void:
-	setup_card_textures()
-
-
-func get_card(card_id: String) -> Dictionary:
-	for card_data in all_cards:
-		if str(card_data.get("name", "")) == card_id:
-			return card_data
-
-	return {}
+func get_card(card_id: String) -> CardData:
+	return card_database.get_card(card_id)
 
 
 func load_all_bees() -> void:
@@ -293,7 +247,7 @@ func load_game() -> void:
 		for card_id in saved_deck:
 			var id := str(card_id)
 
-			if not get_card(id).is_empty():
+			if not get_card(id) == null:
 				valid_deck.append(id)
 
 		if not valid_deck.is_empty():
@@ -337,100 +291,3 @@ func clear_save() -> void:
 		"rs1", "bs1", "ys1", "ws1", "ybs1",
 		"wys1", "wrs1", "brs1", "wrbs1", "ywrs1"
 	]
-
-
-# wszystkie karty
-var all_cards = [
-	{"name": "rs1", "value": 10, "sheet": 0, "col": 0, "row": 0},
-	{"name": "bs1", "value": 10, "sheet": 0, "col": 1, "row": 0},
-	{"name": "ys1", "value": 10, "sheet": 0, "col": 2, "row": 0},
-	{"name": "ws1", "value": 10, "sheet": 0, "col": 3, "row": 0},
-	{"name": "ybs1", "value": 4, "sheet": 0, "col": 4, "row": 0},
-	{"name": "r2", "value": 15, "sheet": 0, "col": 0, "row": 1},
-	{"name": "b2", "value": 15, "sheet": 0, "col": 1, "row": 1},
-	{"name": "y2", "value": 15, "sheet": 0, "col": 2, "row": 1},
-	{"name": "w2", "value": 15, "sheet": 0, "col": 3, "row": 1},
-	{"name": "yb2", "value": 6, "sheet": 0, "col": 4, "row": 1},
-	{"name": "r3", "value": 20, "sheet": 0, "col": 0, "row": 2},
-	{"name": "b3", "value": 20, "sheet": 0, "col": 1, "row": 2},
-	{"name": "y3", "value": 20, "sheet": 0, "col": 2, "row": 2},
-	{"name": "w3", "value": 20, "sheet": 0, "col": 3, "row": 2},
-	{"name": "yb3", "value": 8, "sheet": 0, "col": 4, "row": 2},
-	
-	{"name": "wys1", "value": 4, "sheet": 1, "col": 0, "row": 0},
-	{"name": "bw1", "value": 4, "sheet": 1, "col": 1, "row": 0},
-	{"name": "wrs1", "value": 4, "sheet": 1, "col": 2, "row": 0},
-	{"name": "brs1", "value": 4, "sheet": 1, "col": 3, "row": 0},
-	{"name": "ry1", "value": 4, "sheet": 1, "col": 4, "row": 0},
-	{"name": "wy2", "value": 6, "sheet": 1, "col": 0, "row": 1},
-	{"name": "bw2", "value": 6, "sheet": 1, "col": 1, "row": 1},
-	{"name": "wr2", "value": 6, "sheet": 1, "col": 2, "row": 1},
-	{"name": "br2", "value": 6, "sheet": 1, "col": 3, "row": 1},
-	{"name": "ry2", "value": 6, "sheet": 1, "col": 4, "row": 1},
-	{"name": "wy3", "value": 8, "sheet": 1, "col": 0, "row": 2},
-	{"name": "bw3", "value": 8, "sheet": 1, "col": 1, "row": 2},
-	{"name": "wr3", "value": 8, "sheet": 1, "col": 2, "row": 2},
-	{"name": "br3", "value": 8, "sheet": 1, "col": 3, "row": 2},
-	{"name": "ry3", "value": 8, "sheet": 1, "col": 4, "row": 2},
-	
-	{"name": "rrb1", "value": 2, "sheet": 2, "col": 0, "row": 0},
-	{"name": "rry1", "value": 2, "sheet": 2, "col": 1, "row": 0},
-	{"name": "rrw1", "value": 2, "sheet": 2, "col": 2, "row": 0},
-	{"name": "bbr1", "value": 2, "sheet": 2, "col": 3, "row": 0},
-	{"name": "bby1", "value": 2, "sheet": 2, "col": 4, "row": 0},
-	{"name": "rrb2", "value": 3, "sheet": 2, "col": 0, "row": 1},
-	{"name": "rry2", "value": 3, "sheet": 2, "col": 1, "row": 1},
-	{"name": "rrw2", "value": 3, "sheet": 2, "col": 2, "row": 1},
-	{"name": "bbr2", "value": 3, "sheet": 2, "col": 3, "row": 1},
-	{"name": "bby2", "value": 3, "sheet": 2, "col": 4, "row": 1},
-	{"name": "rrb3", "value": 4, "sheet": 2, "col": 0, "row": 2},
-	{"name": "rry3", "value": 4, "sheet": 2, "col": 1, "row": 2},
-	{"name": "rrw3", "value": 4, "sheet": 2, "col": 2, "row": 2},
-	{"name": "bbr3", "value": 4, "sheet": 2, "col": 3, "row": 2},
-	{"name": "bby3", "value": 4, "sheet": 2, "col": 4, "row": 2},
-	
-	{"name": "bbw1", "value": 2, "sheet": 3, "col": 0, "row": 0},
-	{"name": "yyr1", "value": 2, "sheet": 3, "col": 1, "row": 0},
-	{"name": "yyb1", "value": 2, "sheet": 3, "col": 2, "row": 0},
-	{"name": "yyw1", "value": 2, "sheet": 3, "col": 3, "row": 0},
-	{"name": "wwr1", "value": 2, "sheet": 3, "col": 4, "row": 0},
-	{"name": "bbw2", "value": 3, "sheet": 3, "col": 0, "row": 1},
-	{"name": "yyr2", "value": 3, "sheet": 3, "col": 1, "row": 1},
-	{"name": "yyb2", "value": 3, "sheet": 3, "col": 2, "row": 1},
-	{"name": "yyw2", "value": 3, "sheet": 3, "col": 3, "row": 1},
-	{"name": "wwr2", "value": 3, "sheet": 3, "col": 4, "row": 1},
-	{"name": "bbw3", "value": 4, "sheet": 3, "col": 0, "row": 2},
-	{"name": "yyr3", "value": 4, "sheet": 3, "col": 1, "row": 2},
-	{"name": "yyb3", "value": 4, "sheet": 3, "col": 2, "row": 2},
-	{"name": "yyw3", "value": 4, "sheet": 3, "col": 3, "row": 2},
-	{"name": "wwr3", "value": 4, "sheet": 3, "col": 4, "row": 2},
-	
-	{"name": "wwb1", "value": 2, "sheet": 4, "col": 0, "row": 0},
-	{"name": "wwy1", "value": 2, "sheet": 4, "col": 1, "row": 0},
-	{"name": "rby1", "value": 2, "sheet": 4, "col": 2, "row": 0},
-	{"name": "wrbs1", "value": 2, "sheet": 4, "col": 3, "row": 0},
-	{"name": "ywrs1", "value": 2, "sheet": 4, "col": 4, "row": 0},
-	{"name": "wwb2", "value": 3, "sheet": 4, "col": 0, "row": 1},
-	{"name": "wwy2", "value": 3, "sheet": 4, "col": 1, "row": 1},
-	{"name": "rby2", "value": 3, "sheet": 4, "col": 2, "row": 1},
-	{"name": "wrb2", "value": 3, "sheet": 4, "col": 3, "row": 1},
-	{"name": "ywr2", "value": 3, "sheet": 4, "col": 4, "row": 1},
-	
-	{"name": "byw1", "value": 2, "sheet": 5, "col": 0, "row": 0},
-	{"name": "byw2", "value": 3, "sheet": 5, "col": 0, "row": 1},
-	{"name": "byw3", "value": 4, "sheet": 5, "col": 0, "row": 2},
-	
-	# powtorzenie singli kazdego koloru
-	{"name": "r1", "value": 10, "sheet": 5, "col": 1, "row": 0},
-	{"name": "b1", "value": 10, "sheet": 5, "col": 2, "row": 0},
-	{"name": "y1", "value": 10, "sheet": 5, "col": 3, "row": 0},
-	{"name": "w1", "value": 10, "sheet": 5, "col": 4, "row": 0},
-	{"name": "r2", "value": 15, "sheet": 0, "col": 0, "row": 1},
-	{"name": "b2", "value": 15, "sheet": 0, "col": 1, "row": 1},
-	{"name": "y2", "value": 15, "sheet": 0, "col": 2, "row": 1},
-	{"name": "w2", "value": 15, "sheet": 0, "col": 3, "row": 1},
-	{"name": "r3", "value": 20, "sheet": 0, "col": 0, "row": 2},
-	{"name": "b3", "value": 20, "sheet": 0, "col": 1, "row": 2},
-	{"name": "y3", "value": 20, "sheet": 0, "col": 2, "row": 2},
-	{"name": "w3", "value": 20, "sheet": 0, "col": 3, "row": 2},
-]

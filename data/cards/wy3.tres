@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b7cai152pxe4c"]
+
+[ext_resource type="Script" uid="uid://uy1qqelb5ivf" path="res://data/cards/card_scripts/card_data.gd" id="1_hvf7o"]
+
+[resource]
+script = ExtResource("1_hvf7o")
+id = "wy3"
+display_name = "wy3"
+value = 8
+color_pattern = "wy"
+shop_cost = 300
+sheet = 1
+row = 2
