@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://bl0o0ravra7d5"]
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://cnjdqs8l6k8b7"]
 
 [ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="1_syogq"]
-[ext_resource type="Texture2D" uid="uid://doan6t0mvnysb" path="res://assets/bees/bee_final.png" id="1_v4jfw"]
+[ext_resource type="Texture2D" uid="uid://v40kleqh0qkt" path="res://assets/bees/red_worker.png" id="1_v4jfw"]
 
 [resource]
 script = ExtResource("1_syogq")
-id = "blue_worker"
-bee_name = "Blue Worker"
-description = "Get +2 base points for each blue card"
+id = "red_worker"
+bee_name = "Red Worker"
+description = "Get +2 base points for each red card"
 icon = ExtResource("1_v4jfw")
 price = 300
-target_color = "b"
+target_color = "r"
 value = 2.0
 metadata/_custom_type_script = "uid://8em83mgyb0qr"

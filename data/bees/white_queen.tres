@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://dlot4ck3632dv"]
+
+[ext_resource type="Texture2D" uid="uid://bpuagch8o35os" path="res://assets/bees/white_queen.png" id="1_k5hb0"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_djgid"]
+
+[resource]
+script = ExtResource("2_djgid")
+id = "white_queen"
+bee_name = "White Queen"
+description = "Get x1.25 multiplier for white each white card played"
+icon = ExtResource("1_k5hb0")
+price = 350
+effect_type = 1
+target_color = "w"
+value = 1.25
+metadata/_custom_type_script = "uid://8em83mgyb0qr"
