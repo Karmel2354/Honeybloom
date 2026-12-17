@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://cnjdqs8l6k8b7"]
 
-[ext_resource type="Texture2D" uid="uid://d11fnibojifyf" path="res://assets/bees/bee3.jpg" id="1_kyo53"]
+[ext_resource type="Texture2D" uid="uid://doan6t0mvnysb" path="res://assets/bees/bee_final.png" id="1_kyo53"]
 [ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_mjvy4"]
 
 [resource]

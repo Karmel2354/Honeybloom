@@ -16,7 +16,7 @@ default_font = ExtResource("2_cncwb")
 Label/constants/outline_size = 10
 
 [node name="Bee" type="Control" unique_id=1538587367]
-custom_minimum_size = Vector2(110, 100)
+custom_minimum_size = Vector2(140, 140)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,8 +29,8 @@ script = ExtResource("1_mbpek")
 
 [node name="BeeIcon" type="TextureRect" parent="." unique_id=1687195940]
 layout_mode = 1
-offset_right = 110.0
-offset_bottom = 60.0
+offset_right = 130.0
+offset_bottom = 130.0
 expand_mode = 1
 stretch_mode = 5
 
