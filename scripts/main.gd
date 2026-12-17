@@ -1,7 +1,9 @@
 extends Control
 
+@export var allow_empty_turns: bool = true
+
 const CARD_SCENE = preload("res://scenes/Card.tscn")
-const RELIC_ICON_SCENE = preload("res://scenes/Relic.tscn")
+const BEE_ICON_SCENE = preload("res://scenes/Bee.tscn")
 const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
 const MAX_PLAYED_CARDS := 3
@@ -18,7 +20,7 @@ func _ready() -> void:
 	_setup_player_deck()
 	_connect_signals()
 	_hide_pile_views()
-	refresh_relics_display()
+	refresh_bees_display()
 	update_ui()
 	start_level()
 
@@ -183,21 +185,25 @@ func update_score() -> void:
 
 
 func next_turn() -> void:
-	if $PlayedCards.get_child_count() == 0:
+	var played_cards_count := $PlayedCards.get_child_count()
+
+	if played_cards_count == 0 and not allow_empty_turns:
 		$Info.text = "Zagraj przynajmniej jedną kartę."
 		return
 
-	GameManager.balance += current_score
+	if played_cards_count > 0:
+		GameManager.balance += current_score
+		$Info.text = "Rozpoczęto następną turę."
+	else:
+		$Info.text = "Pominięto turę."
 
 	_discard_current_cards()
-
 	current_score = 0
 
 	if deck.is_empty():
 		_finish_round()
 		return
 
-	$Info.text = "Rozpoczęto następną turę."
 	draw_cards()
 	update_ui()
 
@@ -260,14 +266,14 @@ func update_ui() -> void:
 		)
 
 
-func refresh_relics_display() -> void:
-	var container = $RelicContainer
+func refresh_bees_display() -> void:
+	var container = $BeeContainer
 	_clear_container(container)
 
-	for relic_id in GameManager.player_relics:
-		var icon_node = RELIC_ICON_SCENE.instantiate()
+	for bee_id in GameManager.player_bees:
+		var icon_node = BEE_ICON_SCENE.instantiate()
 		container.add_child(icon_node)
-		icon_node.setup_from_id(relic_id)
+		icon_node.setup_from_id(bee_id)
 
 
 func toggle_draw_view() -> void:
