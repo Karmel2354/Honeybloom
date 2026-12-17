@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://d3sh0cy3o7mop"]
+
+[ext_resource type="Texture2D" uid="uid://b7lxypolm31hx" path="res://assets/bees/white_worker.png" id="1_vhqu3"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_fmjqf"]
+
+[resource]
+script = ExtResource("2_fmjqf")
+id = "white_worker"
+bee_name = "White Worker"
+description = "Get +2 base points for each white card"
+icon = ExtResource("1_vhqu3")
+price = 300
+target_color = "w"
+value = 2.0
+metadata/_custom_type_script = "uid://8em83mgyb0qr"

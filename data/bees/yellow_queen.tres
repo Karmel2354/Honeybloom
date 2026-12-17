@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://d3ijlioclr7u1"]
+
+[ext_resource type="Texture2D" uid="uid://boo1y2k5xv6tf" path="res://assets/bees/yellow_queen.png" id="1_0o3sm"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_a30k4"]
+
+[resource]
+script = ExtResource("2_a30k4")
+id = "yellow_queen"
+bee_name = "Yellow Queen"
+description = "Get x1.25 multiplier for yellow each yellow card played"
+icon = ExtResource("1_0o3sm")
+price = 350
+effect_type = 1
+target_color = "y"
+value = 1.25
+metadata/_custom_type_script = "uid://8em83mgyb0qr"

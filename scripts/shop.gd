@@ -2,7 +2,7 @@
 extends Control
 
 const CARD_SCENE = preload("res://scenes/Card.tscn")
-const RELIC_ICON_SCENE = preload("res://scenes/Relic.tscn")
+const BEE_ICON_SCENE = preload("res://scenes/Bee.tscn")
 const PAUSE_MENU_SCENE = preload("res://scenes/PauseMenu.tscn")
 
 var shop_offers: Array[Dictionary] = []
@@ -14,7 +14,7 @@ func _ready() -> void:
 	_connect_signals()
 	generate_shop_stock()
 	update_ui()
-	refresh_relics_display()
+	refresh_bees_display()
 
 
 func _connect_signals() -> void:
@@ -28,7 +28,7 @@ func _connect_signals() -> void:
 		$DeckPile/CloseButton.pressed.connect(
 			func():
 				$DeckPile.visible = false
-				set_relics_interactive(true)
+				set_bees_interactive(true)
 		)
 
 	if has_node("DeckPile"):
@@ -73,9 +73,9 @@ func generate_shop_stock() -> void:
 	pool_2.shuffle()
 	pool_3.shuffle()
 
-	_append_card_pool(pool_3, 5)
-	_append_card_pool(pool_2, 10)
-	_append_card_pool(pool_1, 15)
+	_append_card_pool(pool_3, 4)
+	_append_card_pool(pool_2, 8)
+	_append_card_pool(pool_1, 12)
 
 	_generate_bee_offers(5)
 
@@ -121,7 +121,7 @@ func _restore_saved_offers() -> void:
 			if bee == null:
 				continue
 
-			if item_id in GameManager.player_relics:
+			if item_id in GameManager.player_bees:
 				continue
 
 			shop_offers.append({
@@ -152,7 +152,7 @@ func _generate_bee_offers(max_bees: int) -> void:
 	var bee_pool: Array[BeeData] = []
 
 	for bee_id in GameManager.all_bees.keys():
-		if bee_id in GameManager.player_relics:
+		if bee_id in GameManager.player_bees:
 			continue
 
 		var bee: BeeData = GameManager.get_bee(bee_id)
@@ -199,16 +199,14 @@ func _sync_saved_shop_offers() -> void:
 
 
 func display_shop_offers() -> void:
-	var container = $CardsOffered
-	_clear_offer_display(container)
+	_clear_shop_items()
 
 	for offer in shop_offers:
 		var card_ui = CARD_SCENE.instantiate()
-		container.add_child(card_ui)
 
-		var item_name := ""
-		var item_value := 0
-		var item_texture: Texture2D = null
+		var item_name: String
+		var item_value: int = 0
+		var item_texture: Texture2D
 
 		if offer["kind"] == "card":
 			var card_data: CardData = offer["data"]
@@ -217,14 +215,28 @@ func display_shop_offers() -> void:
 			item_value = card_data.value
 			item_texture = card_data.texture
 
+			$CardsOffered.add_child(card_ui)
+
 		elif offer["kind"] == "bee":
-			var bee: BeeData = offer["data"]
+			var bee_data: BeeData = offer["data"]
+			var bee_ui = BEE_ICON_SCENE.instantiate()
 
-			item_name = bee.bee_name
-			item_value = 0
-			item_texture = bee.icon
+			$BeesOffered.add_child(bee_ui)
 
-			card_ui.tooltip_text = bee.description
+			bee_ui.setup_shop_offer(
+				bee_data,
+				int(offer["cost"])
+			)
+
+			bee_ui.set_meta("shop_offer", offer)
+
+			bee_ui.card_selected.connect(
+				_on_offer_card_selected.bind(offer, bee_ui)
+			)
+
+		else:
+			card_ui.queue_free()
+			continue
 
 		card_ui.set_card(
 			item_name,
@@ -234,14 +246,20 @@ func display_shop_offers() -> void:
 		)
 
 		card_ui.set_meta("shop_offer", offer)
+
 		card_ui.card_selected.connect(
 			_on_offer_card_selected.bind(offer, card_ui)
 		)
 
 
-func _clear_offer_display(container: Node) -> void:
-	for child in container.get_children():
-		child.queue_free()
+func _clear_shop_items() -> void:
+	if has_node("CardContainer"):
+		for child in $CardsOffered.get_children():
+			child.queue_free()
+
+	if has_node("BeeContainer"):
+		for child in $BeesOffered.get_children():
+			child.queue_free()
 
 
 func _on_offer_card_selected(
@@ -283,7 +301,7 @@ func _buy_offer(offer: Dictionary, ui_node: Control) -> void:
 		_set_info("Ta karta jest już w talii.")
 		return
 
-	if kind == "bee" and item_id in GameManager.player_relics:
+	if kind == "bee" and item_id in GameManager.player_bees:
 		_set_info("Ta pszczoła jest już odblokowana.")
 		return
 
@@ -293,7 +311,7 @@ func _buy_offer(offer: Dictionary, ui_node: Control) -> void:
 		"card":
 			GameManager.player_deck.append(item_id)
 		"bee":
-			GameManager.player_relics.append(item_id)
+			GameManager.player_bees.append(item_id)
 		_:
 			GameManager.balance += cost
 			_set_info("Nieznany typ oferty.")
@@ -321,7 +339,7 @@ func _buy_offer(offer: Dictionary, ui_node: Control) -> void:
 	ui_node.queue_free()
 
 	update_ui()
-	refresh_relics_display()
+	refresh_bees_display()
 
 	if has_node("DeckPile") and $DeckPile.visible:
 		refresh_player_deck_display()
@@ -347,7 +365,7 @@ func toggle_player_deck_view() -> void:
 		return
 
 	$DeckPile.visible = not $DeckPile.visible
-	set_relics_interactive(not $DeckPile.visible)
+	set_bees_interactive(not $DeckPile.visible)
 
 	if $DeckPile.visible:
 		refresh_player_deck_display()
@@ -385,23 +403,23 @@ func _clear_preview_cards(container: Node) -> void:
 			child.queue_free()
 
 
-func refresh_relics_display() -> void:
-	if not has_node("RelicContainer"):
+func refresh_bees_display() -> void:
+	if not has_node("BeeContainer"):
 		return
 
-	var container = $RelicContainer
+	var container = $BeeContainer
 
 	for child in container.get_children():
 		child.queue_free()
 
-	for relic_id in GameManager.player_relics:
-		var icon_node = RELIC_ICON_SCENE.instantiate()
+	for bee_id in GameManager.player_bees:
+		var icon_node = BEE_ICON_SCENE.instantiate()
 		container.add_child(icon_node)
-		icon_node.setup_from_id(relic_id)
+		icon_node.setup_from_id(bee_id)
 
 
-func set_relics_interactive(is_active: bool) -> void:
-	if not has_node("RelicContainer"):
+func set_bees_interactive(is_active: bool) -> void:
+	if not has_node("BeeContainer"):
 		return
 
 	var filter_mode := (
@@ -410,8 +428,8 @@ func set_relics_interactive(is_active: bool) -> void:
 		else Control.MOUSE_FILTER_IGNORE
 	)
 
-	for relic in $RelicContainer.get_children():
-		relic.mouse_filter = filter_mode
+	for bee in $BeeContainer.get_children():
+		bee.mouse_filter = filter_mode
 
 
 func _on_next_level_pressed() -> void:
@@ -430,7 +448,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if has_node("DeckPile") and $DeckPile.visible:
 		$DeckPile.visible = false
-		set_relics_interactive(true)
+		set_bees_interactive(true)
 	else:
 		toggle_pause()
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://co00vxmw3lt0h"]
+
+[ext_resource type="Texture2D" uid="uid://d10t1ca61gy71" path="res://assets/bees/blue_queen.png" id="1_1o43d"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_8h76p"]
+
+[resource]
+script = ExtResource("2_8h76p")
+id = "blue_queen"
+bee_name = "Blue Queen"
+description = "Get x1.25 multiplier for blue each blue card played"
+icon = ExtResource("1_1o43d")
+price = 350
+effect_type = 1
+target_color = "b"
+value = 1.25
+metadata/_custom_type_script = "uid://8em83mgyb0qr"

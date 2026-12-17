@@ -243,7 +243,7 @@ theme = SubResource("Theme_lhr70")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
-[node name="RelicContainer" type="GridContainer" parent="." unique_id=1640305623]
+[node name="BeeContainer" type="GridContainer" parent="." unique_id=1640305623]
 layout_mode = 1
 offset_left = 30.0
 offset_top = 30.0

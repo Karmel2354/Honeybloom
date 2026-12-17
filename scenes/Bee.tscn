@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://cpa3h8yrkjd30"]
+
+[ext_resource type="Script" uid="uid://dtsd15typaqoy" path="res://scripts/bee.gd" id="1_mbpek"]
+[ext_resource type="FontFile" uid="uid://cvfcgv5hwt65j" path="res://assets/SEGOEPRB.TTF" id="2_cncwb"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghu41"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.92156863, 0.76862746, 0.1764706, 1)
+
+[sub_resource type="Theme" id="Theme_5djrf"]
+default_font = ExtResource("2_cncwb")
+Label/constants/outline_size = 10
+
+[node name="Bee" type="Control" unique_id=1538587367]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1810.0
+offset_bottom = -984.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mbpek")
+
+[node name="BeeIcon" type="TextureRect" parent="." unique_id=1687195940]
+layout_mode = 1
+offset_right = 130.0
+offset_bottom = 130.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HighlightBorder" type="Panel" parent="BeeIcon" unique_id=887045893]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ghu41")
+
+[node name="PriceLabel" type="Label" parent="." unique_id=1585269382]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -49.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = SubResource("Theme_5djrf")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 2

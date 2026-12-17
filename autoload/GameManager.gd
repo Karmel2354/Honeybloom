@@ -12,7 +12,7 @@ var balance: int = 0
 
 var benchmarks: Array[int] = []
 
-var player_relics: Array[String] = []
+var player_bees: Array[String] = []
 var current_scene_state: String = "main"
 var saved_shop_offers: Array[String] = []
 
@@ -92,15 +92,15 @@ func get_bee(bee_id: String) -> BeeData:
 	return all_bees.get(bee_id, null)
 
 
-func has_relic(relic_id: String) -> bool:
-	return relic_id in player_relics
+func has_bee(bee_id: String) -> bool:
+	return bee_id in player_bees
 
 
 func get_random_unlocked_bee() -> String:
 	var pool: Array[String] = []
 
 	for bee_id in all_bees.keys():
-		if not has_relic(bee_id):
+		if not has_bee(bee_id):
 			pool.append(bee_id)
 
 	if pool.is_empty():
@@ -113,8 +113,8 @@ func get_random_unlocked_bee() -> String:
 func get_color_flat_bonus(color_key: String) -> int:
 	var bonus := 0
 
-	for relic_id in player_relics:
-		var bee := get_bee(relic_id)
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
 
 		if bee == null:
 			continue
@@ -129,8 +129,8 @@ func get_color_flat_bonus(color_key: String) -> int:
 func get_color_mult_bonus(color_key: String) -> float:
 	var multiplier := 1.0
 
-	for relic_id in player_relics:
-		var bee := get_bee(relic_id)
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
 
 		if bee == null:
 			continue
@@ -145,8 +145,8 @@ func get_color_mult_bonus(color_key: String) -> float:
 func get_global_mult_bonus() -> float:
 	var multiplier := 1.0
 
-	for relic_id in player_relics:
-		var bee := get_bee(relic_id)
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
 
 		if bee == null:
 			continue
@@ -160,8 +160,8 @@ func get_global_mult_bonus() -> float:
 func get_round_start_gold_bonus() -> int:
 	var bonus := 0
 
-	for relic_id in player_relics:
-		var bee := get_bee(relic_id)
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
 
 		if bee == null:
 			continue
@@ -194,7 +194,7 @@ func save_game() -> void:
 		"current_level": current_level,
 		"current_round": current_round,
 		"player_deck": player_deck,
-		"player_relics": player_relics,
+		"player_bees": player_bees,
 		"current_scene_state": current_scene_state,
 		"saved_shop_offers": saved_shop_offers
 	}
@@ -253,16 +253,16 @@ func load_game() -> void:
 		if not valid_deck.is_empty():
 			player_deck = valid_deck
 
-	var saved_relics = save_data.get("player_relics", [])
+	var saved_bees = save_data.get("player_bees", [])
 
-	if typeof(saved_relics) == TYPE_ARRAY:
-		player_relics.clear()
+	if typeof(saved_bees) == TYPE_ARRAY:
+		player_bees.clear()
 
-		for relic_id in saved_relics:
-			var id := str(relic_id)
+		for bee_id in saved_bees:
+			var id := str(bee_id)
 
-			if all_bees.has(id) and id not in player_relics:
-				player_relics.append(id)
+			if all_bees.has(id) and id not in player_bees:
+				player_bees.append(id)
 
 	var offers = save_data.get("saved_shop_offers", [])
 
@@ -285,7 +285,7 @@ func clear_save() -> void:
 	current_scene_state = "main"
 
 	saved_shop_offers.clear()
-	player_relics.clear()
+	player_bees.clear()
 
 	player_deck = [
 		"rs1", "bs1", "ys1", "ws1", "ybs1",

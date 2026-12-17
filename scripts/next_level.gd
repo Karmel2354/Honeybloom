@@ -29,7 +29,7 @@ func give_random_bee() -> void:
 	if bee == null:
 		return
 
-	GameManager.player_relics.append(won_bee_id)
+	GameManager.player_bees.append(won_bee_id)
 
 	print("Zdobyto nową pszczołę: " + bee.bee_name)
 	GameManager.save_game()

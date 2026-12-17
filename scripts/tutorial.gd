@@ -9,7 +9,7 @@ var turn2_card_names = ["rs1", "brs1", "ws1", "wrbs1", "wys1"]
 var current_score: int = 0
 var total_nectar: int = 0
 
-# need to add: explanation of 2/3 colour cards, not showing total score, nectar changing colour, draw and discard pile, explanation of a level and relics
+# need to add: explanation of 2/3 colour cards, not showing total score, nectar changing colour, draw and discard pile, explanation of a level and bees
 enum Step {
 	DRAW_T1,
 	T1_PLAY_FIRST,
