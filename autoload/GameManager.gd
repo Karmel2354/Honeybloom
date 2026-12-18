@@ -110,66 +110,155 @@ func get_random_unlocked_bee() -> String:
 	return pool[0]
 
 
-func get_color_flat_bonus(color_key: String) -> int:
-	var bonus := 0
+func _get_bee_modifiers(bee: BeeData) -> Array:
+	if bee == null:
+		return []
 
+	var result: Array = []
+
+	if "modifiers" in bee and typeof(bee.modifiers) == TYPE_ARRAY and not bee.modifiers.is_empty():
+		for mod in bee.modifiers:
+			if mod != null:
+				result.append(mod)
+
+	if result.is_empty() and "effect_type" in bee:
+		var legacy_type = bee.effect_type
+		var none_val := 0
+		if "NONE" in BeeModifier.EffectType:
+			none_val = BeeModifier.EffectType.NONE
+		if legacy_type != none_val:
+			result.append({
+				"effect_type": legacy_type,
+				"target_color": bee.target_color if "target_color" in bee else "",
+				"value": bee.value if "value" in bee else 0.0
+			})
+
+	return result
+
+
+func _mod_effect_type(mod) -> int:
+	if typeof(mod) == TYPE_DICTIONARY:
+		return int(mod.get("effect_type", -1))
+	return int(mod.effect_type)
+
+
+func _mod_target_color(mod) -> String:
+	if typeof(mod) == TYPE_DICTIONARY:
+		return str(mod.get("target_color", ""))
+	return str(mod.target_color)
+
+
+func _mod_value(mod) -> float:
+	if typeof(mod) == TYPE_DICTIONARY:
+		return float(mod.get("value", 0.0))
+	return float(mod.value)
+
+
+func get_max_played_cards() -> int:
+	var limit := 3
 	for bee_id in player_bees:
 		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.PLAY_COUNT_DELTA:
+				limit += int(_mod_value(mod))
+	return max(1, limit)
 
-		if bee == null:
-			continue
 
-		if bee.effect_type == BeeData.EffectType.COLOR_FLAT:
-			if bee.target_color == color_key:
-				bonus += int(bee.value)
+func get_extra_draw_count() -> int:
+	var extra := 0
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.DRAW_COUNT_DELTA:
+				extra += int(_mod_value(mod))
+	return extra
 
+
+func get_turn_flat_modifier() -> int:
+	var delta := 0
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.FLAT_TURN_DELTA:
+				delta += int(_mod_value(mod))
+	return delta
+
+
+func get_color_flat_bonus(color_key: String) -> int:
+	var bonus := 0
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.COLOR_FLAT and _mod_target_color(mod) == color_key:
+				bonus += int(_mod_value(mod))
 	return bonus
 
 
 func get_color_mult_bonus(color_key: String) -> float:
-	var multiplier := 1.0
-
+	var mult := 1.0
 	for bee_id in player_bees:
 		var bee := get_bee(bee_id)
-
-		if bee == null:
-			continue
-
-		if bee.effect_type == BeeData.EffectType.COLOR_MULT:
-			if bee.target_color == color_key:
-				multiplier *= bee.value
-
-	return multiplier
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.COLOR_MULT and _mod_target_color(mod) == color_key:
+				mult *= _mod_value(mod)
+	return mult
 
 
 func get_global_mult_bonus() -> float:
-	var multiplier := 1.0
-
+	var mult := 1.0
 	for bee_id in player_bees:
 		var bee := get_bee(bee_id)
-
-		if bee == null:
-			continue
-
-		if bee.effect_type == BeeData.EffectType.GLOBAL_MULT:
-			multiplier *= bee.value
-
-	return multiplier
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.GLOBAL_MULT:
+				mult *= _mod_value(mod)
+	return mult
 
 
 func get_round_start_gold_bonus() -> int:
 	var bonus := 0
-
 	for bee_id in player_bees:
 		var bee := get_bee(bee_id)
-
-		if bee == null:
-			continue
-
-		if bee.effect_type == BeeData.EffectType.ROUND_START_GOLD:
-			bonus += int(bee.value)
-
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.ROUND_START_GOLD:
+				bonus += int(_mod_value(mod))
 	return bonus
+
+
+func has_best_color_only() -> bool:
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.BEST_COLOR_ONLY:
+				return true
+	return false
+
+
+func has_skip_for_double() -> bool:
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.SKIP_FOR_DOUBLE:
+				return true
+	return false
+
+
+func has_extra_turn_on_empty() -> bool:
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.EXTRA_TURN_EMPTY:
+				return true
+	return false
+
+
+func get_nectar_gain_multiplier() -> float:
+	var mult := 1.0
+	for bee_id in player_bees:
+		var bee := get_bee(bee_id)
+		for mod in _get_bee_modifiers(bee):
+			if _mod_effect_type(mod) == BeeModifier.EffectType.NECTAR_GAIN_PCT:
+				mult *= (1.0 + _mod_value(mod) / 100.0)
+	return max(0.0, mult)
 
 
 func get_benchmark_cost(level: int) -> int:
