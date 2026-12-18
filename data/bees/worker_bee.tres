@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://cicpeer3s8x1b"]
+
+[ext_resource type="Texture2D" uid="uid://bgahsvgjqfnag" path="res://assets/bees/yellow_worker.png" id="1_hib0b"]
+[ext_resource type="Script" uid="uid://35y0ch0xsk11" path="res://data/bees/bee_scripts/bee_modifier.gd" id="2_dt41b"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_qhwih"]
+
+[sub_resource type="Resource" id="Resource_yry48"]
+script = ExtResource("2_dt41b")
+effect_type = 5
+value = 1.0
+metadata/_custom_type_script = "uid://35y0ch0xsk11"
+
+[sub_resource type="Resource" id="Resource_nkpst"]
+script = ExtResource("2_dt41b")
+effect_type = 6
+value = -10.0
+metadata/_custom_type_script = "uid://35y0ch0xsk11"
+
+[resource]
+script = ExtResource("2_qhwih")
+id = "worker_bee"
+bee_name = "Worker Bee"
+description = "Get +1 card play but receive -10 points for each round"
+icon = ExtResource("1_hib0b")
+price = 400
+modifiers = Array[ExtResource("2_dt41b")]([SubResource("Resource_yry48"), SubResource("Resource_nkpst")])
+metadata/_custom_type_script = "uid://8em83mgyb0qr"

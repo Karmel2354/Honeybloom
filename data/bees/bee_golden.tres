@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BeeData" format=3 uid="uid://bqg5w2dvb84fa"]
+
+[ext_resource type="Texture2D" uid="uid://dmtvhbypixtny" path="res://assets/bees/bee_golden.png" id="1_un23w"]
+[ext_resource type="Script" uid="uid://8em83mgyb0qr" path="res://data/bees/bee_scripts/bee_data.gd" id="2_5ja6k"]
+
+[resource]
+script = ExtResource("2_5ja6k")
+id = "bee_golden"
+bee_name = "Golden Bee"
+description = "Get 100 nectar at the beginning of the level"
+icon = ExtResource("1_un23w")
+effect_type = 3
+value = 100.0
+metadata/_custom_type_script = "uid://8em83mgyb0qr"
